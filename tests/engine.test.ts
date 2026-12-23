@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { INGREDIENTS } from '../src/data/ingredients';
-import { planEnergy } from '../src/engine/energy';
+import { mealSizes, planEnergy } from '../src/engine/energy';
 import { whyNotAllowed } from '../src/engine/foodRules';
 import { exactIngredient, searchIngredients } from '../src/engine/search';
 import { buildMeal, suggestMeals, sweetOptions, type MealRequest } from '../src/engine/suggest';
@@ -67,6 +67,19 @@ describe('suggestMeals', () => {
     expect(next).not.toBe(first);
   });
 
+  it('prefers wished meals and sweets, without breaking allergies', () => {
+    const req = request({ kitchen: everything, timeMode: 'relaxed', wishedMains: ['kadhi', 'noodle-soup'], wishedSweets: ['cocoa-banana'] });
+    expect(suggestMeals(req)[0]!.main.recipe.id).toBe('kadhi');
+    expect(sweetOptions(req)[0]!.recipe.id).toBe('cocoa-banana');
+    const noDairy = { ...req, profile: { ...emptyProfile, avoidAllergens: ['dairy' as const] } };
+    expect(suggestMeals(noDairy)[0]!.main.recipe.id).toBe('noodle-soup');
+    expect(suggestMeals({ ...req, kitchen: [] })[0]!.main.recipe.id).toBe('kadhi');
+  });
+
+  it('respects a number of minutes', () => {
+    expect(suggestMeals(request({ kitchen: everything, timeMode: 'relaxed', maxMinutes: 10 }))[0]!.main.recipe.minutes).toBeLessThanOrEqual(10);
+  });
+
   it('never leaves a placeholder in the text', () => {
     for (const m of suggestMeals(request({ kitchen: everything }))) {
       expect([m.main.title, m.sweet.title, ...m.main.steps, ...m.sweet.steps].join(' ')).not.toMatch(/[{}]/);
@@ -100,6 +113,9 @@ describe('planEnergy', () => {
     expect(plan({ age: 70, heightCm: 150, weightKg: 55, goalWeightKg: 50, activity: 'low' as never }).dailyTarget).toBe(1200);
     const p = plan({ goalWeightKg: 45 });
     expect(p.dailyTarget).toBe(p.burn);
+  });
+  it('offers three meal sizes around the target', () => {
+    expect(mealSizes({ status: 'missing' })).toEqual({ light: 325, normal: 450, filling: 575 });
   });
   it('gives no target to under-18s or without body data', () => {
     expect(planEnergy({ ...adult, age: 15 }).status).toBe('unsupported');

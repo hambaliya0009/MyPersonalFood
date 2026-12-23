@@ -44,6 +44,7 @@ export interface Recipe {
 }
 
 export type TimeMode = 'quick' | 'relaxed' | 'new';
+export type MealSize = 'light' | 'normal' | 'filling';
 export type Sex = 'female' | 'male' | 'unspecified';
 export type Activity = 'low' | 'light' | 'moderate' | 'high';
 export type Goal = 'lose' | 'maintain' | 'gain';
@@ -60,7 +61,6 @@ export interface Profile {
   goalDate: string;
   activity: Activity;
   mealsPerDay: number;
-  usualTime: TimeMode;
   cuisines: string[];
   avoidAllergens: Allergen[];
   avoidIngredients: string[];
@@ -74,12 +74,9 @@ export interface RecipeFeedback {
 
 export interface AppState {
   version: 1;
-  onboarded: boolean;
   profile: Profile;
   kitchen: string[];
-  /** Foods the person typed that the app has no recipe data for yet. */
-  unknownItems: string[];
-  mealKcal: number | null;
-  timeMode: TimeMode | null;
+  mealSize: MealSize;
+  timeMode: TimeMode;
   feedback: Record<string, RecipeFeedback>;
 }

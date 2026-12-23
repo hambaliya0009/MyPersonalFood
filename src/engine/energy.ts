@@ -1,4 +1,4 @@
-import type { Activity, Profile } from '../types';
+import type { Activity, MealSize, Profile } from '../types';
 
 const ACTIVITY: Record<Activity, number> = { low: 1.2, light: 1.375, moderate: 1.55, high: 1.725 };
 /** Mifflin-St Jeor constant; "unspecified" is halfway between the two. */
@@ -26,6 +26,9 @@ export type EnergyResult =
 
 export const MEAL_MIN = 250;
 export const MEAL_MAX = 800;
+
+const DEFAULT_MEAL = 450;
+const SIZE_FACTOR: Record<MealSize, number> = { light: 0.7, normal: 1, filling: 1.3 };
 
 const between = (n: number, lo: number, hi: number) => Math.min(hi, Math.max(lo, n));
 const roundTo = (n: number, step: number) => Math.round(n / step) * step;
@@ -67,6 +70,13 @@ export function planEnergy(p: Profile, today = new Date()): EnergyResult {
     status: 'ok',
     plan: { burn: roundTo(burn, 50), dailyTarget, mealTarget: between(roundTo(dailyTarget / p.mealsPerDay, 25), MEAL_MIN, MEAL_MAX), notes },
   };
+}
+
+/** Calories for a light, normal and filling meal: the person's own if known, else a sensible default. */
+export function mealSizes(energy: EnergyResult): Record<MealSize, number> {
+  const normal = energy.status === 'ok' ? energy.plan.mealTarget : DEFAULT_MEAL;
+  const sized = (size: MealSize) => between(roundTo(normal * SIZE_FACTOR[size], 25), MEAL_MIN, MEAL_MAX);
+  return { light: sized('light'), normal, filling: sized('filling') };
 }
 
 function deficit(p: Profile, burn: number, today: Date, notes: string[]): number {

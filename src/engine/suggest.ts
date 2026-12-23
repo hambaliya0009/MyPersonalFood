@@ -6,6 +6,11 @@ export interface MealRequest {
   kitchen: string[];
   mealKcal: number;
   timeMode: TimeMode;
+  /** Set when the person named a number of minutes; wins over timeMode. */
+  maxMinutes?: number;
+  /** Recipe ids that suit what the person asked for, best first. Only a preference: every rule still applies. */
+  wishedMains?: string[];
+  wishedSweets?: string[];
   profile: Pick<Profile, 'avoidAllergens' | 'avoidIngredients' | 'cuisines'>;
   feedback: Record<string, RecipeFeedback>;
 }
@@ -144,7 +149,7 @@ export function sweetOptions(req: MealRequest): Dish[] {
     if (!dish) return [];
     const missing = chosen.filter((c) => c.missing).length;
     const feedback = req.feedback[recipe.id]?.verdict;
-    return [{ dish, missing, rank: Math.abs(dish.kcal - budget) + (feedback === 'loved' ? -40 : feedback === 'no' ? 200 : 0) }];
+    return [{ dish, missing, rank: Math.abs(dish.kcal - budget) - wish(recipe.id, req.wishedSweets) * 80 + (feedback === 'loved' ? -40 : feedback === 'no' ? 200 : 0) }];
   })
     .sort((a, b) => a.missing - b.missing || a.rank - b.rank)
     .map((s) => s.dish);
@@ -164,9 +169,15 @@ export function buildMeal(recipeId: string, sweet: Dish, req: MealRequest): Meal
     protein: main.protein + sweet.protein,
     plateGrams: main.plateGrams + sweet.plateGrams,
     toBuy: [...new Set(portions.filter((p) => p.missing).map((p) => p.ingredient.name))],
-    fitsTime: main.recipe.minutes <= MODE_MAX_MINUTES[req.timeMode],
+    fitsTime: main.recipe.minutes <= (req.maxMinutes ?? MODE_MAX_MINUTES[req.timeMode]),
     usedCount: new Set(portions.filter((p) => !p.missing).map((p) => p.ingredient.id)).size,
   };
+}
+
+/** 1 for the first wish, falling towards 0; 0 when the recipe wasn't wished for. */
+function wish(id: string, wishes: string[] = []): number {
+  const index = wishes.indexOf(id);
+  return index < 0 ? 0 : 1 - index / wishes.length;
 }
 
 function score(meal: Meal, req: MealRequest): number {
@@ -182,6 +193,7 @@ function score(meal: Meal, req: MealRequest): number {
   } else {
     points += favourite ? 8 : 0;
   }
+  points += wish(recipe.id, req.wishedMains) * 40;
   if (req.timeMode === 'relaxed') points += recipe.minutes > 15 ? 12 : 0;
   // Being far under the target means the plate would not satisfy.
   points -= Math.max(0, req.mealKcal - meal.kcal - 40) * 0.15;
@@ -189,7 +201,8 @@ function score(meal: Meal, req: MealRequest): number {
 }
 
 /**
- * Meals for this kitchen, best first. Meals that need nothing from the shop come before
+ * Meals for this kitchen, best first. With an empty kitchen everything has to be bought,
+ * so only the wishes count. Otherwise, meals that need nothing from the shop come before
  * those that do, then meals that fit the time, then the highest score
  * (big plate, high protein, uses up what is there).
  */
@@ -198,7 +211,7 @@ export function suggestMeals(req: MealRequest): Meal[] {
   if (!sweet) return [];
   return MAINS.filter((r) => req.feedback[r.id]?.verdict !== 'no')
     .flatMap((r) => buildMeal(r.id, sweet, req) ?? [])
-    .map((meal) => ({ meal, missing: meal.main.portions.filter((p) => p.missing).length, points: score(meal, req) }))
+    .map((meal) => ({ meal, missing: req.kitchen.length ? meal.main.portions.filter((p) => p.missing).length : 0, points: score(meal, req) }))
     .sort((a, b) => a.missing - b.missing || Number(b.meal.fitsTime) - Number(a.meal.fitsTime) || b.points - a.points)
     .map((s) => s.meal);
 }

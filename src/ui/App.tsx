@@ -1,14 +1,14 @@
 import { useEffect, useRef, useState } from 'react';
-import { planEnergy } from '../engine/energy';
+import { MEAL_MAX, MEAL_MIN, mealSizes, planEnergy } from '../engine/energy';
 import type { MealRequest } from '../engine/suggest';
 import { useAppState } from '../storage/useAppState';
+import type { Understanding } from '../understand';
 import { KitchenScreen } from './KitchenScreen';
-import { ProfileScreen } from './ProfileScreen';
+import { MeScreen } from './MeScreen';
 import { RecipeScreen } from './RecipeScreen';
 
-type Screen = 'kitchen' | 'recipe' | 'profile';
-const TABS: [Screen, string][] = [['kitchen', 'Kitchen'], ['profile', 'Profile']];
-const DEFAULT_MEAL_KCAL = 450;
+type Screen = 'kitchen' | 'recipe' | 'me';
+const TABS: [Screen, string][] = [['kitchen', 'Cook'], ['me', 'Me']];
 
 /** The screen is kept in the URL hash so the phone's back button works. */
 function useScreen() {
@@ -25,12 +25,13 @@ function useScreen() {
 export function App() {
   const { state, status, update, retryLoad, retrySave } = useAppState();
   const [hash, go] = useScreen();
-  const [request, setRequest] = useState<MealRequest | null>(null);
+  const [words, setWords] = useState('');
+  const [found, setFound] = useState<{ request: MealRequest; understood: Understanding | null } | null>(null);
   const main = useRef<HTMLElement>(null);
 
-  let screen: Screen = state.onboarded ? 'kitchen' : 'profile';
-  if (hash === 'kitchen' || hash === 'profile') screen = hash;
-  if (hash === 'recipe') screen = request ? 'recipe' : 'kitchen';
+  let screen: Screen = 'kitchen';
+  if (hash === 'me') screen = 'me';
+  if (hash === 'recipe' && found) screen = 'recipe';
 
   const shown = useRef(screen);
   useEffect(() => {
@@ -52,8 +53,35 @@ export function App() {
   }
 
   const energy = planEnergy(state.profile);
-  const mealKcal = state.mealKcal ?? (energy.status === 'ok' ? energy.plan.mealTarget : DEFAULT_MEAL_KCAL);
-  const timeMode = state.timeMode ?? state.profile.usualTime;
+  const sizes = mealSizes(energy);
+
+  /** What the person said wins over the buttons, for this meal only. */
+  const findMeal = (said: Understanding | null) => {
+    const { profile } = state;
+    const avoided = said?.avoid ?? [];
+    const kitchen = [...new Set([...state.kitchen, ...(said?.have ?? [])])].filter((id) => !avoided.includes(id));
+    update((s) => ({ ...s, kitchen }));
+    // The foods are now in the kitchen list; keeping the text would add back any that are removed there.
+    setWords('');
+    setFound({
+      understood: said,
+      request: {
+        kitchen,
+        mealKcal: said?.kcal ? Math.min(MEAL_MAX, Math.max(MEAL_MIN, said.kcal)) : sizes[said?.size ?? state.mealSize],
+        timeMode: said?.timeMode ?? state.timeMode,
+        maxMinutes: said?.maxMinutes,
+        wishedMains: said?.wishedMains,
+        wishedSweets: said?.wishedSweets,
+        profile: {
+          cuisines: profile.cuisines,
+          avoidAllergens: [...new Set([...profile.avoidAllergens, ...(said?.avoidAllergens ?? [])])],
+          avoidIngredients: [...new Set([...profile.avoidIngredients, ...avoided])],
+        },
+        feedback: state.feedback,
+      },
+    });
+    go('recipe');
+  };
 
   return (
     <>
@@ -61,20 +89,11 @@ export function App() {
         {status === 'unsaved' && (
           <p className="banner" role="alert">Your last change isn't saved yet. <button className="link" onClick={() => void retrySave()}>Save again</button></p>
         )}
-        {screen === 'profile' && (
-          <ProfileScreen state={state} energy={energy} update={update}
-            onDone={() => { update((s) => ({ ...s, onboarded: true })); go('kitchen'); }} />
+        {screen === 'kitchen' && <KitchenScreen state={state} sizes={sizes} words={words} setWords={setWords} update={update} onFind={findMeal} />}
+        {screen === 'recipe' && found && (
+          <RecipeScreen request={found.request} understood={found.understood} state={state} update={update} onBack={() => go('kitchen')} />
         )}
-        {screen === 'kitchen' && (
-          <KitchenScreen state={state} mealKcal={mealKcal} timeMode={timeMode} update={update}
-            onFind={() => {
-              setRequest({ kitchen: state.kitchen, mealKcal, timeMode, profile: state.profile, feedback: state.feedback });
-              go('recipe');
-            }} />
-        )}
-        {screen === 'recipe' && request && (
-          <RecipeScreen request={request} feedback={state.feedback} update={update} onBack={() => go('kitchen')} />
-        )}
+        {screen === 'me' && <MeScreen state={state} energy={energy} update={update} />}
       </main>
       <nav aria-label="Main">
         {TABS.map(([id, label]) => (

@@ -1,99 +1,91 @@
-import { useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { GROUPS, INGREDIENTS } from '../data/ingredients';
-import { MEAL_MAX, MEAL_MIN } from '../engine/energy';
-import { whyNotAllowed } from '../engine/foodRules';
-import type { AppState, TimeMode } from '../types';
-import { Chip, Choice, FoodSearch } from './parts';
+import type { AppState, MealSize } from '../types';
+import { understand, type Understanding } from '../understand';
+import { Chip, Choice } from './parts';
 
 interface Props {
   state: AppState;
-  mealKcal: number;
-  timeMode: TimeMode;
+  sizes: Record<MealSize, number>;
+  words: string;
+  setWords: (words: string) => void;
   update: (change: (s: AppState) => AppState) => void;
-  onFind: () => void;
+  onFind: (said: Understanding | null) => void;
 }
 
-function greeting() {
-  const hour = new Date().getHours();
-  if (hour >= 4 && hour < 12) return 'Good morning';
-  return hour >= 12 && hour < 17 ? 'Good afternoon' : 'Good evening';
-}
+export function KitchenScreen({ state, sizes, words, setWords, update, onFind }: Props) {
+  const [thinking, setThinking] = useState<AbortController | null>(null);
+  const running = useRef<AbortController | null>(null);
+  const left = useRef(false);
+  useEffect(() => {
+    left.current = false;
+    return () => { left.current = true; running.current?.abort(); };
+  }, []);
 
-export function KitchenScreen({ state, mealKcal, timeMode, update, onFind }: Props) {
-  const [notes, setNotes] = useState<string[]>([]);
-  // Decided once, so the group doesn't close when the first food is ticked.
-  const [startedEmpty] = useState(state.kitchen.length === 0);
-  const has = (id: string) => state.kitchen.includes(id);
   const toggle = (id: string) => update((s) => ({ ...s, kitchen: s.kitchen.includes(id) ? s.kitchen.filter((k) => k !== id) : [...s.kitchen, id] }));
-  const name = state.profile.name.trim();
+  const kitchen = INGREDIENTS.filter((i) => state.kitchen.includes(i.id));
+  const ready = words.trim() !== '' || kitchen.length > 0;
 
-  const addUnknown = (text: string) => {
-    const reason = whyNotAllowed(text);
-    setNotes((n) => [...n, reason ? `${text}: ${reason}` : `“${text}” is on your list, but no recipe uses it yet.`].slice(-3));
-    if (!reason) update((s) => ({ ...s, unknownItems: [...new Set([...s.unknownItems, text])] }));
+  const find = async () => {
+    if (!words.trim()) return onFind(null);
+    const control = new AbortController();
+    running.current = control;
+    setThinking(control);
+    const { result } = await understand(words, control.signal);
+    if (left.current) return;
+    setThinking(null);
+    onFind(result);
   };
 
-  const count = state.kitchen.length;
+  if (thinking) {
+    return (
+      <div className="center">
+        <h1 role="status">Finding your meal…</h1>
+        <p>“{words.trim()}”</p>
+        <button className="link" onClick={() => thinking.abort()}>Too slow? Show me one now</button>
+      </div>
+    );
+  }
+
   return (
-    <>
-      <header>
-        <p>{greeting()}{name && `, ${name}`}</p>
-        <h1>What's in your kitchen?</h1>
-      </header>
+    <form className="screen" onSubmit={(e) => { e.preventDefault(); if (ready) void find(); }}>
+      <h1><label htmlFor="words">What do you have, and what do you feel like?</label></h1>
+      <textarea id="words" rows={3} maxLength={600} value={words} onChange={(e) => setWords(e.target.value)}
+        placeholder="Palak, dahi and besan. Something light, in 15 minutes." />
 
-      <section>
-        <FoodSearch label="Type what you have" placeholder="e.g. methi, tomato, dahi"
-          onPick={(i) => { setNotes([]); if (!has(i.id)) update((s) => ({ ...s, kitchen: [...new Set([...s.kitchen, i.id])] })); }}
-          onUnknown={addUnknown} />
-        <div aria-live="polite">{notes.map((n) => <p className="hint" key={n}>{n}</p>)}</div>
+      {kitchen.length > 0 && (
+        <div className="group">
+          <div className="row between">
+            <h2>Already in your kitchen</h2>
+            <button type="button" className="link" onClick={() => update((s) => ({ ...s, kitchen: [] }))}>Clear</button>
+          </div>
+          <div className="chips">
+            {kitchen.map((i) => (
+              <button type="button" className="chip have" key={i.id} aria-label={`Remove ${i.name}`} onClick={() => toggle(i.id)}>{i.name.split(' (')[0]} <span aria-hidden="true">✕</span></button>
+            ))}
+          </div>
+        </div>
+      )}
 
-        {(count > 0 || state.unknownItems.length > 0) && (
-          <div>
-            <div className="row between">
-              <p className="label">You have {count} {count === 1 ? 'item' : 'items'}</p>
-              <button className="link" onClick={() => update((s) => ({ ...s, kitchen: [], unknownItems: [] }))}>Clear all</button>
-            </div>
+      <details className="picker">
+        <summary>Or tap foods from a list</summary>
+        {GROUPS.map((group) => (
+          <div className="group" key={group}>
+            <h2>{group}</h2>
             <div className="chips">
-              {INGREDIENTS.filter((i) => has(i.id)).map((i) => <Chip key={i.id} on onClick={() => toggle(i.id)}>{i.name} <span aria-hidden="true">✕</span></Chip>)}
-              {state.unknownItems.map((t) => (
-                <button type="button" className="chip unknown" key={t} aria-label={`Remove ${t}`} onClick={() => update((s) => ({ ...s, unknownItems: s.unknownItems.filter((x) => x !== t) }))}>{t} ✕</button>
-              ))}
+              {INGREDIENTS.filter((i) => i.group === group).map((i) => <Chip key={i.id} on={state.kitchen.includes(i.id)} onClick={() => toggle(i.id)}>{i.name}</Chip>)}
             </div>
           </div>
-        )}
+        ))}
+      </details>
 
-        <div className="groups">
-          {GROUPS.map((group, index) => (
-            <details key={group} open={index === 0 && startedEmpty}>
-              <summary>{group}</summary>
-              <div className="chips">
-                {INGREDIENTS.filter((i) => i.group === group).map((i) => <Chip key={i.id} on={has(i.id)} onClick={() => toggle(i.id)}>{i.name}</Chip>)}
-              </div>
-            </details>
-          ))}
-        </div>
-        <p className="hint">Salt, dry spices, lemon, ginger, garlic, green chilli, herbs and vinegar are assumed. Leave out any you don't eat.</p>
-      </section>
+      <Choice label="How much do you want to eat?" value={state.mealSize} onChange={(mealSize) => update((s) => ({ ...s, mealSize }))}
+        options={[{ value: 'light', label: 'Light', sub: `${sizes.light} kcal` }, { value: 'normal', label: 'Normal', sub: `${sizes.normal} kcal` }, { value: 'filling', label: 'Filling', sub: `${sizes.filling} kcal` }]} />
+      <Choice label="How much time do you have?" value={state.timeMode} onChange={(timeMode) => update((s) => ({ ...s, timeMode }))}
+        options={[{ value: 'quick', label: 'Quick', sub: '15 min' }, { value: 'relaxed', label: 'Some time', sub: '30 min' }, { value: 'new', label: 'Surprise me', sub: 'try new' }]} />
 
-      <section>
-        <div className="row between">
-          <h2><label htmlFor="kcal">Calories for this meal</label></h2>
-          <output htmlFor="kcal" className="big">{mealKcal} kcal</output>
-        </div>
-        <input id="kcal" type="range" min={MEAL_MIN} max={MEAL_MAX} step={25} value={mealKcal}
-          onChange={(e) => { const value = Number(e.target.value); update((s) => ({ ...s, mealKcal: value })); }} />
-        <Choice label="Quick picks" hideLabel value={mealKcal} onChange={(value) => update((s) => ({ ...s, mealKcal: value }))}
-          options={[300, 450, 600].map((v) => ({ value: v, label: `${v} kcal` }))} />
-        <p className="hint">Your sweet is counted inside this.</p>
-      </section>
-
-      <section>
-        <h2>How much time today?</h2>
-        <Choice label="Time" hideLabel value={timeMode} onChange={(value) => update((s) => ({ ...s, timeMode: value }))}
-          options={[{ value: 'quick', label: 'Quick', sub: '10–15 min' }, { value: 'relaxed', label: 'Relaxed', sub: 'about 30 min' }, { value: 'new', label: 'Something new', sub: 'surprise me' }]} />
-      </section>
-
-      <button className="primary" disabled={count === 0} onClick={onFind}>{count === 0 ? 'Add something you have first' : 'Find my best recipe'}</button>
-    </>
+      <button className="primary" disabled={!ready}>Find my meal</button>
+      <p className="hint middle">No oil, no refined sugar, always with a sweet.</p>
+    </form>
   );
 }

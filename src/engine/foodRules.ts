@@ -3,7 +3,6 @@
  * so they are the same for everyone. If vegetarian ever becomes a personal choice,
  * the "Vegetarian" rules here and MAINS in data/recipes.ts are the places to change.
  */
-export const HOUSE_RULES = ['Zero oil, ghee and butter', 'Zero refined sugar', 'Vegetarian, no eggs', 'A sweet with every meal'];
 
 interface Rule { words: string; reason: string }
 
