@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
-import { INGREDIENTS, isIngredient } from '../src/data/ingredients';
-import { MAINS, SWEETS } from '../src/data/recipes';
+import { INGREDIENTS, ingredient, isIngredient } from '../src/data/ingredients';
+import { CUISINES, MAINS, SWEETS } from '../src/data/recipes';
 import { whyNotAllowed } from '../src/engine/foodRules';
 
 const recipes = [...MAINS, ...SWEETS];
@@ -18,12 +18,24 @@ describe('ingredients', () => {
 });
 
 describe('recipes', () => {
+  it('cover Gujarati food well and many cuisines', () => {
+    expect(recipes.filter((r) => r.cuisine === 'Gujarati').length).toBeGreaterThan(20);
+    expect(CUISINES.length).toBeGreaterThan(25);
+  });
+  it('are realistic at the normal size', () => {
+    for (const r of recipes) {
+      const kcal = r.lines.filter((l) => !l.optional).reduce((t, l) => t + (l.grams * ingredient(l.use[0]!).kcal) / 100, 0);
+      const [lo, hi] = SWEETS.includes(r) ? [40, 150] : [170, 420];
+      expect(kcal, r.id).toBeGreaterThanOrEqual(lo);
+      expect(kcal, r.id).toBeLessThanOrEqual(hi);
+    }
+  });
   it('have unique ids', () => {
     expect(new Set(recipes.map((r) => r.id)).size).toBe(recipes.length);
   });
   it.each(recipes.map((r) => [r.id, r] as const))('%s is well formed and obeys the house rules', (_, r) => {
     for (const line of r.lines) for (const id of line.use) expect(isIngredient(id), id).toBe(true);
-    for (const text of [r.title, ...r.steps.map(stepText)]) {
+    for (const text of [r.title, r.about ?? '', ...r.steps.map(stepText)].filter(Boolean)) {
       expect(whyNotAllowed(text), text).toBeNull();
     }
     const required = new Set(r.lines.filter((l) => !l.optional).map((l) => l.slot));
@@ -37,6 +49,6 @@ describe('recipes', () => {
       }
     }
     // Every optional ingredient that lands on the plate is explained in a step.
-    for (const l of r.lines) expect(r.steps.some((s) => used(stepText(s)).includes(l.slot) || r.title.toLowerCase().includes(l.use[0]!)), `${l.slot} in steps`).toBe(true);
+    for (const l of r.lines) expect(r.steps.some((s) => used(stepText(s)).includes(l.slot) || used(r.title).includes(l.slot)), `${l.slot} in steps`).toBe(true);
   });
 });

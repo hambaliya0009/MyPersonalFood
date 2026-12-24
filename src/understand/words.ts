@@ -1,24 +1,20 @@
-import { INGREDIENTS } from '../data/ingredients';
-import { MAINS } from '../data/recipes';
 import { whyNotAllowed } from '../engine/foodRules';
 import type { Allergen } from '../types';
+import { findNames, joinGujarati, tokens } from './lexicon';
 import type { Understanding } from './types';
 
 /*
  * Reads foods, minutes, calories and a few common wishes without any AI.
  * It answers plain lists instantly, and is the fallback when Claude isn't available.
  */
-const clean = (text: string) => text.toLowerCase().replace(/[^a-z0-9]+/g, ' ').trim();
-
-const FOOD_NAMES = INGREDIENTS.flatMap((i) => [...new Set([clean(i.name), clean(i.name.split(/[,(]/)[0]!), ...i.aliases.map(clean)])].map((name) => ({ name, id: i.id })))
-  .sort((a, b) => b.name.length - a.name.length);
+const clean = (text: string) => joinGujarati(tokens(text)).join(' ');
 
 const ALLERGEN_WORDS: [Allergen, RegExp][] = [
   ['dairy', /\b(dairy|lactose)\b/g], ['gluten', /\bgluten\b/g], ['nuts', /\bnuts?\b/g], ['soy', /\bsoya?\b/g],
 ];
 
 const NEGATION = /\b(no|not|without|avoid|avoiding|except|skip|hate|dislike|allergic|allergy|intolerant|dont|don t|can t|cant|cannot)\b/;
-const FILLER = /\b(i|ve|m|am|have|has|got|there|is|are|a|an|the|some|any|few|little|bit|of|and|or|with|also|plus|my|me|in|at|home|fridge|kitchen|want|need|like|would|something|make|give|please|today|tonight|now|for|to|eat|cook|food|meal|recipe|about|around|under|within|only|just|left|leftover|fresh|it|be|minutes?|mins?|min|kcal|calories|cal|s)\b/g;
+const FILLER = /\b(i|ve|m|am|have|has|got|there|is|are|a|an|the|some|any|few|little|bit|of|and|or|with|also|plus|my|me|in|at|home|fridge|kitchen|want|need|like|would|something|style|type|dish|cuisine|made|using|from|make|give|please|today|tonight|now|for|to|eat|cook|food|meal|recipe|about|around|under|within|only|just|left|leftover|fresh|it|be|ane|ne|mare|mane|khavu|khavi|che|chhe|joie|joiye|minutes?|mins?|min|kcal|calories|cal|s)\b/g;
 
 const take = (text: string, pattern: RegExp): [boolean, string] => {
   const found = pattern.test(text);
@@ -27,8 +23,9 @@ const take = (text: string, pattern: RegExp): [boolean, string] => {
 
 /** `complete` is true when every word was understood, so there is nothing left for an AI to work out. */
 export function readWords(input: string): { understood: Understanding; complete: boolean } {
-  const u: Understanding = { have: [], avoid: [], avoidAllergens: [], wishedMains: [], wishedSweets: [], unknownFoods: [], declined: [] };
+  const u: Understanding = { have: [], avoid: [], avoidAllergens: [], asked: [], wants: [], wishedMains: [], wishedSweets: [], unknownFoods: [], declined: [] };
   let complete = true;
+  const cuisines: string[] = [];
 
   for (const clause of input.split(/[,.;\n]|\bbut\b/i)) {
     let text = clean(clause);
@@ -63,30 +60,52 @@ export function readWords(input: string): { understood: Understanding; complete:
         text = text.replace(word, ' ');
       }
     }
-    for (const { name, id } of FOOD_NAMES) {
-      const pattern = new RegExp(`\\b${name}\\b`);
-      if (!pattern.test(text)) continue;
-      (without ? u.avoid : u.have).push(id);
-      text = text.replace(new RegExp(pattern.source, 'g'), ' ');
-    }
-    for (const cuisine of new Set(MAINS.map((r) => r.cuisine))) {
-      const pattern = new RegExp(`\\b${cuisine.toLowerCase()}\\b`);
-      if (pattern.test(text)) {
-        if (!without) u.wishedMains.push(...MAINS.filter((r) => r.cuisine === cuisine).map((r) => r.id));
-        text = text.replace(pattern, ' ');
+    const words = text.split(' ').filter(Boolean);
+    const found = findNames(words);
+    found.forEach(({ meaning, start, length }, i) => {
+      const next = found[i + 1];
+      const beforeDish = next?.meaning.dishes && next.meaning.kind !== 'cuisine' && !next.meaning.food && next.start === start + length;
+      if (without) {
+        if (meaning.food) u.avoid.push(meaning.food);
+        else complete = false;
+      } else if (meaning.kind === 'cuisine') {
+        cuisines.push(...meaning.dishes!);
+      } else if (meaning.food && beforeDish) {
+        // "bajrana rotla" asks for rotla made with bajri; it doesn't say there is bajri at home.
+        u.wants.push(meaning.food);
+      } else if (meaning.food) {
+        u.have.push(meaning.food);
+        if (meaning.dishes) u.wishedMains.push(...meaning.dishes);
+      } else {
+        u.asked.push(...meaning.dishes!);
+        u.wants.push(...(meaning.implies ?? []));
+        // "kobi nu shaak" names the vegetable to use inside the name of the dish.
+        for (let k = start; length > 1 && k < start + length; k++) {
+          u.wants.push(...findNames([words[k]!]).flatMap((f) => f.meaning.food ?? []));
+        }
       }
-    }
+    });
+    const taken = new Set(found.flatMap((f) => Array.from({ length: f.length }, (_, k) => f.start + k)));
+    text = words.filter((_, i) => !taken.has(i)).join(' ');
 
     const rest = text.replace(new RegExp(NEGATION.source, 'g'), ' ').replace(/\b(vegan|free|to|intolerance)\b/g, ' ').replace(FILLER, ' ').replace(/ +/g, ' ').trim();
     if (!rest) continue;
     const reason = whyNotAllowed(rest);
-    if (!reason) complete = false;
+    if (!reason) {
+      complete = false;
+      u.unread = [u.unread, rest].filter(Boolean).join(', ');
+    }
     else if (!without) u.declined.push(reason);
     // A short leftover in a list ("palak, kohlrabi, dahi") is most likely a food.
     if (!reason && !without && input.includes(',') && rest === clean(clause)) u.unknownFoods.push(rest);
   }
 
-  for (const key of ['have', 'avoid', 'avoidAllergens', 'declined', 'wishedMains'] as const) u[key] = [...new Set<never>(u[key] as never[])] as never;
+  // "Gujarati khichdi" narrows the dish; "something Gujarati" asks for any dish of the cuisine.
+  const both = u.asked.filter((id) => cuisines.includes(id));
+  if (both.length) u.asked = both;
+  else if (!u.asked.length) u.asked = cuisines;
+
+  for (const key of ['asked', 'wants', 'have', 'avoid', 'avoidAllergens', 'declined', 'wishedMains'] as const) u[key] = [...new Set<never>(u[key] as never[])] as never;
   u.have = u.have.filter((id) => !u.avoid.includes(id));
   return { understood: u, complete };
 }

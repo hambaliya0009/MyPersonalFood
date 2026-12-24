@@ -83,6 +83,7 @@ details[open] > summary::after { content: '−'; }
 .hero { background: var(--green); border: 0; color: #fff; border-radius: 20px; padding: 20px; }
 .hero h1 { font-size: 26px; }
 .hero p { font-size: 15px; }
+.hero .about { font-size: 17px; }
 .hero dl { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }
 .hero dl div { background: var(--green-2); border-radius: 12px; padding: 10px 8px; }
 .hero dt { font-size: 13px; }

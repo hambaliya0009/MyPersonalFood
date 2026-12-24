@@ -72,6 +72,8 @@ export function App() {
         maxMinutes: said?.maxMinutes,
         wishedMains: said?.wishedMains,
         wishedSweets: said?.wishedSweets,
+        asked: said?.asked,
+        wants: said?.wants,
         profile: {
           cuisines: profile.cuisines,
           avoidAllergens: [...new Set([...profile.avoidAllergens, ...(said?.avoidAllergens ?? [])])],

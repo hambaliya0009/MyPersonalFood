@@ -34,9 +34,42 @@ describe('readWords', () => {
   });
 });
 
+describe('native food words', () => {
+  const asked = (text: string) => read(text).asked;
+  it.each([
+    ['bajrana rotla', 'adad-rotla', ['bajri']], ['bajra na rotla', 'adad-rotla', ['bajri']], ['jowar ni bhakri', 'pithla-bhakri', ['jowar']],
+    ['biryani', 'biryani', []], ['bateta nu shaak', 'bataka-shaak', ['potato']], ['ringan no olo', 'bharta', []], ['dudhi na muthiya', 'muthiya', []], ['dudhi chana nu shaak', 'gourd-dal', []], ['ghau ni lapsi', 'lapsi', []],
+    ['fada lapsi', 'lapsi', []], ['undhiyu', 'undhiyu', []], ['vagharelo rotlo', 'vagharelo-rotlo', []], ['methi na thepla', 'thepla', []],
+    ['bateta nu shak rotli', 'bataka-shaak', ['wheat-flour']], ['kerino ras', 'aamras', []], ['pho', 'pho', []], ['jollof rice', 'jollof', []], ['bibimbap', 'bibimbap', []], ['Phở', 'pho', []],
+  ])('%s', (text, id, wants) => {
+    const u = read(text);
+    expect(u.asked).toContain(id);
+    expect(u.wants).toEqual(expect.arrayContaining(wants));
+    expect(u.avoid).toEqual([]);
+  });
+  it('knows ingredients by their Gujarati names, in loose spelling', () => {
+    expect(read('ghau no lot, tuver dal, guvar, ringan, singdana, chhaas').have).toEqual(expect.arrayContaining(['wheat-flour', 'tur-dal', 'guvar', 'eggplant', 'peanuts', 'yogurt']));
+    expect(read('ghau, bhindaa, methee').have.sort()).toEqual(['fenugreek', 'okra', 'wheat-flour']);
+  });
+  it('does not treat a named dish as food at home, and still hears English "no"', () => {
+    expect(read('bajrana rotla').have).toEqual([]);
+    expect(read('jalebi').unread).toBe('jalebi');
+    expect(read('bajrana rotla').unread).toBeUndefined();
+    expect(read('tomato, no potato')).toMatchObject({ have: ['tomato'], avoid: ['potato'] });
+  });
+  it('narrows a dish by cuisine', () => {
+    expect(asked('something gujarati').length).toBeGreaterThan(20);
+    expect(asked('italian soup')).toEqual(['minestrone']);
+  });
+  it('declines gol and tel by name', () => {
+    expect(read('ghau, gol').declined).toHaveLength(1);
+    expect(read('tel, tomato').declined).toHaveLength(1);
+  });
+});
+
 describe('Claude replies', () => {
   it('keeps only known ids and sane values', () => {
-    const u = checkReply({ have: ['spinach', 'chicken', 7], avoid: ['onion'], allergens: ['dairy', 'x'], size: 'huge', kcal: 99999, time: 'quick', minutes: '10', meals: ['kadhi', 'pizza'], sweets: null, unknown: ['kohlrabi', 'eggs'] });
+    const u = checkReply({ have: ['spinach', 'chicken', 7], avoid: ['onion'], allergens: ['dairy', 'x'], size: 'huge', kcal: 99999, time: 'quick', minutes: '10', meals: ['kadhi', 'sushi'], sweets: null, unknown: ['kohlrabi', 'eggs'] });
     expect(u).toMatchObject({ have: ['spinach'], avoid: ['onion'], avoidAllergens: ['dairy'], size: undefined, kcal: undefined, timeMode: 'quick', maxMinutes: undefined, wishedMains: ['kadhi'], wishedSweets: [], unknownFoods: ['kohlrabi'] });
     expect(u.declined).toHaveLength(1);
     expect(() => checkReply('sorry')).toThrow();

@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { ingredient } from '../data/ingredients';
-import { CUISINES, MAINS } from '../data/recipes';
+import { MAINS, REGIONS } from '../data/recipes';
 import type { EnergyResult } from '../engine/energy';
 import type { Allergen, AppState, Profile } from '../types';
 import { SizeQuestions } from './SizeQuestions';
@@ -59,7 +59,12 @@ export function MeScreen({ state, energy, update }: Props) {
 
       <section>
         <h2>Food I love</h2>
-        <div className="chips">{CUISINES.map((c) => <Chip key={c} on={p.cuisines.includes(c)} onClick={() => set({ cuisines: toggled(p.cuisines, c) })}>{c}</Chip>)}</div>
+        {REGIONS.map(([region, cuisines]) => (
+          <div className="group" key={region} role="group" aria-label={region}>
+            <p className="label">{region}</p>
+            <div className="chips">{cuisines.map((c) => <Chip key={c} on={p.cuisines.includes(c)} onClick={() => set({ cuisines: toggled(p.cuisines, c) })}>{c}</Chip>)}</div>
+          </div>
+        ))}
         {hidden > 0 && (
           <p className="hint">
             You said “Not for me” to {hidden} {hidden === 1 ? 'meal' : 'meals'}.{' '}

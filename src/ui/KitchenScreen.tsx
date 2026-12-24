@@ -51,7 +51,7 @@ export function KitchenScreen({ state, sizes, words, setWords, update, onFind }:
     <form className="screen" onSubmit={(e) => { e.preventDefault(); if (ready) void find(); }}>
       <h1><label htmlFor="words">What do you have, and what do you feel like?</label></h1>
       <textarea id="words" rows={3} maxLength={600} value={words} onChange={(e) => setWords(e.target.value)}
-        placeholder="Palak, dahi and besan. Something light, in 15 minutes." />
+        placeholder="Palak, dahi, besan, something light. Or just: bajrana rotla and lapsi." />
 
       {kitchen.length > 0 && (
         <div className="group">

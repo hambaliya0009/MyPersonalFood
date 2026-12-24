@@ -20,7 +20,7 @@ describe('suggestMeals', () => {
     expect(best!.kcal).toBeLessThanOrEqual(465);
     expect(best!.kcal).toBeGreaterThan(380);
     expect(best!.sweet.kcal).toBeGreaterThan(0);
-    expect(best!.main.title).toBe('Besan chilla with spinach and kachumber');
+    expect(best!.main.title).toBe('Besan na pudla with spinach and kachumber');
   });
 
   it.each([250, 300, 450, 600, 800])('keeps every meal within %i kcal, sweet included', (mealKcal) => {

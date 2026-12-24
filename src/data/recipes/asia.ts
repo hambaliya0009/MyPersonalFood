@@ -1,0 +1,102 @@
+import type { Recipe } from '../../types';
+import { base, maybe, veg } from './build';
+
+export const ASIA: Recipe[] = [
+  {
+    id: 'stir-fry', title: 'Ginger-garlic {protein} stir-fry with {veg}', cuisine: 'Chinese', minutes: 15,
+    aka: 'stir fry|chinese stir fry|chilli paneer|paneer chilli'.split('|'),
+    lines: [base('protein', 'tofu|paneer|edamame', 150), veg('veg', 'broccoli|cabbage|cauliflower|green-beans', 200), veg('pepper', 'pepper|carrot', 100), maybe(veg('mushroom', 'mushroom', 100)), maybe(base('grain', 'rice|quinoa', 30))],
+    steps: [['grain', 'Start the {grain} in boiling water first.'], 'Brown the {protein} in a hot dry non-stick pan. Set aside.', 'Water-sauté plenty of sliced ginger and garlic in 2 tablespoons of water. Add the {veg} and {pepper} over a high heat for 4 minutes.', ['mushroom', 'Add the sliced {mushroom} and let the liquid cook off.'], 'Return the {protein}. Season with rice vinegar, black pepper, chilli flakes and salt, and toss.'],
+  },
+  {
+    id: 'noodle-soup', title: 'Tom yum style noodle soup with {veg}', cuisine: 'Thai', minutes: 15, waterGrams: 320,
+    about: 'Hot and sour broth with rice noodles',
+    aka: 'tom yum|tom yam|hot and sour soup|noodle soup|soup'.split('|'),
+    lines: [base('noodles', 'rice-noodles', 45), veg('veg', 'cabbage|spinach|broccoli|zucchini', 150), veg('carrot', 'carrot|pepper', 60), maybe(base('protein', 'tofu|edamame', 100)), maybe(veg('mushroom', 'mushroom', 100))],
+    steps: ['Simmer sliced ginger, garlic, green chilli and salt in water for 5 minutes.', ['mushroom', 'Add the sliced {mushroom}.'], 'Add the {carrot} and {veg} and cook 3 minutes.', ['protein', 'Add the {protein}.'], 'Add the {noodles} and cook until just soft. Off the heat, add lime or lemon juice, vinegar and fresh herbs.'],
+  },
+  {
+    id: 'cabbage-pancake', title: 'Cabbage pancakes with a garlic dip', cuisine: 'Korean', minutes: 20,
+    about: 'Crisp-edged vegetable pancakes, like buchimgae',
+    aka: 'buchimgae|jeon|yachaejeon|okonomiyaki|cabbage pancake|pancake'.split('|'),
+    lines: [veg('cabbage', 'cabbage', 200), base('flour', 'besan|wheat-flour', 50), veg('carrot', 'carrot|zucchini', 60), maybe(veg('onion', 'onion', 40)), maybe(base('yogurt', 'greek-yogurt|yogurt', 80))],
+    steps: ['Shred the {cabbage} and {carrot} finely. Salt, wait 5 minutes, and keep the juice.', ['onion', 'Add the sliced {onion}.'], 'Mix with the {flour}, chilli flakes, ginger and just enough water to bind.', 'Press thin pancakes into a hot non-stick pan. Cover and cook 4 minutes a side, until deep golden.', ['yogurt', 'Mix the {yogurt} with grated garlic, vinegar and chilli for the dip.']],
+  },
+  {
+    id: 'edamame-bowl', title: '{edamame} donburi with {grain} and quick pickles', cuisine: 'Japanese', minutes: 15,
+    about: 'Rice bowl with crunchy pickled vegetables',
+    aka: 'donburi|rice bowl|poke bowl'.split('|'),
+    lines: [base('edamame', 'edamame|tofu', 120), base('grain', 'rice|quinoa', 35), veg('cucumber', 'cucumber', 150), veg('carrot', 'carrot|cabbage', 80), maybe(veg('mushroom', 'mushroom', 80))],
+    steps: ['Boil the {grain}.', 'Slice the {cucumber} and {carrot} thinly and toss with rice vinegar and salt.', 'Heat the {edamame} through.', ['mushroom', 'Brown the {mushroom} in a hot dry pan.'], 'Build the bowl and finish with grated ginger, lemon and chilli flakes.'],
+  },
+  {
+    id: 'mapo-tofu', title: 'Mapo tofu with {mushroom}', cuisine: 'Chinese', minutes: 20, waterGrams: 80,
+    about: 'Soft tofu in a chilli and Sichuan pepper sauce',
+    aka: 'mapo tofu|mapo|sichuan tofu|szechuan tofu'.split('|'),
+    lines: [base('tofu', 'tofu', 200), veg('mushroom', 'mushroom|eggplant|cabbage', 130), base('grain', 'rice|quinoa', 35), maybe(base('miso', 'miso', 8)), maybe(veg('greens', 'spinach|cabbage|broccoli', 120))],
+    steps: ['Start the {grain} in boiling water.', 'Cook the finely chopped {mushroom} in a hot dry pan until browned. Add garlic, ginger, chilli flakes and ground Sichuan pepper with a splash of water.', ['miso', 'Stir in the {miso} for depth.'], 'Add water and the cubed {tofu}. Simmer 6 minutes, shaking and not stirring.', ['greens', 'Steam the {greens} to serve alongside.']],
+  },
+  {
+    id: 'fried-rice', title: 'Dry-wok fried rice with {veg}', cuisine: 'Chinese', minutes: 15,
+    about: 'Smoky, quick, and best with leftover rice',
+    aka: 'fried rice|veg fried rice|chinese rice|schezwan rice'.split('|'),
+    lines: [base('grain', 'rice|quinoa', 50), veg('veg', 'cabbage|green-beans|broccoli|carrot', 150), base('protein', 'tofu|edamame|peas|paneer', 80), maybe(veg('pepper', 'pepper', 80)), maybe(veg('mushroom', 'mushroom', 80))],
+    steps: ['Cook the {grain} and spread it out to dry, or use yesterday’s.', 'Brown the {protein} in a very hot dry non-stick pan and push aside.', 'Add garlic, ginger and the finely cut {veg} with a spoon of water. Toss 3 minutes on a high heat.', ['pepper', 'Add the diced {pepper}.'], ['mushroom', 'Add the sliced {mushroom}.'], 'Add the grain and leave it to catch before tossing. Season with rice vinegar, white pepper and salt.'],
+  },
+  {
+    id: 'miso-soba', title: 'Miso soup with {noodles} and {veg}', cuisine: 'Japanese', minutes: 15, waterGrams: 300,
+    about: 'Savoury broth, noodles and greens',
+    aka: 'miso soup|ramen|udon|soba soup|miso ramen|soup'.split('|'),
+    lines: [base('noodles', 'soba|rice-noodles', 45), base('miso', 'miso', 18), base('tofu', 'tofu|edamame', 80), veg('veg', 'spinach|cabbage|broccoli|carrot', 130), maybe(veg('mushroom', 'mushroom', 80)), maybe(base('corn', 'corn', 40))],
+    steps: ['Boil the {noodles}, rinse, and set aside.', 'Simmer sliced ginger and garlic in water for 5 minutes.', ['mushroom', 'Add the {mushroom} and simmer until tender.'], ['corn', 'Add the {corn}.'], 'Add the {veg} and cubed {tofu} for 2 minutes.', 'Turn off the heat, whisk in the {miso} with a ladle of broth, and pour over the noodles.'],
+  },
+  {
+    id: 'bibimbap', title: 'Bibimbap with {protein}', cuisine: 'Korean', minutes: 25,
+    about: 'Rice bowl topped with rows of seasoned vegetables',
+    aka: 'bibimbap|bibimbab|korean rice bowl'.split('|'),
+    lines: [base('grain', 'rice|quinoa', 45), base('protein', 'tofu|tempeh|edamame|paneer', 100), veg('greens', 'spinach|cabbage', 120), veg('carrot', 'carrot', 70), veg('cucumber', 'cucumber|zucchini|radish', 120), maybe(veg('mushroom', 'mushroom', 80)), maybe(base('sesame', 'sesame', 4))],
+    steps: ['Start the {grain}. Brown the {protein} in a dry pan with garlic and chilli flakes.', 'Blanch the {greens} and squeeze dry with garlic and salt. Cut the {carrot} into matchsticks and soften in a dry pan.', ['mushroom', 'Brown the {mushroom} as well.'], 'Slice the {cucumber} and toss with rice vinegar and chilli.', 'Arrange everything over the grain. Mix chilli powder, vinegar, garlic and water into a sauce.', ['sesame', 'Finish with the toasted {sesame}.']],
+  },
+  {
+    id: 'thai-curry', title: 'Thai green curry with {protein}', cuisine: 'Thai', minutes: 25, waterGrams: 180,
+    about: 'Herby, hot and creamy, with fresh coconut blended in',
+    aka: 'thai curry|thai green curry|green curry|thai red curry|red curry|massaman curry'.split('|'),
+    lines: [base('protein', 'tofu|edamame|paneer', 100), base('grain', 'rice|quinoa', 30), base('coconut', 'coconut', 15), veg('veg', 'eggplant|green-beans|zucchini|broccoli', 200), maybe(veg('pepper', 'pepper', 80))],
+    steps: ['Start the {grain}.', 'Blend the {coconut} with hot water until creamy. Blend green chilli, coriander, garlic, ginger, lemongrass and lime peel into a paste.', 'Toast the paste in a dry pan for 2 minutes with splashes of water. Add the coconut cream, {veg} and water, and simmer until tender.', ['pepper', 'Add the sliced {pepper} for the last 3 minutes.'], 'Warm the {protein} in the curry. Finish with soy sauce, lime and basil.'],
+  },
+  {
+    id: 'pad-thai', title: 'Pad thai with {protein}', cuisine: 'Thai', minutes: 20,
+    about: 'Sweet, sour noodles with tamarind and dates',
+    aka: 'pad thai|phad thai|pad see ew|thai noodles'.split('|'),
+    lines: [base('noodles', 'rice-noodles', 45), base('protein', 'tofu|edamame|paneer', 90), veg('veg', 'cabbage|carrot|broccoli', 150), base('dates', 'dates|raisins', 6), maybe(veg('sprouts', 'sprouts', 80)), maybe(base('peanuts', 'peanuts', 8))],
+    steps: ['Soak the {noodles} in hot water until bendy.', 'Blend the {dates} with tamarind, garlic, chilli, salt and water into a sauce.', 'Brown the {protein} in a hot dry pan. Add the shredded {veg} and a splash of water for 2 minutes.', 'Add the noodles and sauce, and toss until sticky.', ['sprouts', 'Toss in the {sprouts} at the end.'], ['peanuts', 'Top with the dry-roasted, crushed {peanuts}.'], 'Serve with lime.'],
+  },
+  {
+    id: 'som-tam', title: 'Som tam style {papaya} salad with {protein}', cuisine: 'Thai', minutes: 15,
+    about: 'Crunchy, fiery, lime-sharp salad',
+    aka: 'som tam|som tum|papaya salad|green papaya salad|thai salad|salad'.split('|'),
+    lines: [veg('papaya', 'green-papaya|cabbage|carrot|cucumber', 200), base('protein', 'tofu|tempeh|edamame', 150), veg('tomato', 'tomato', 100), veg('beans', 'green-beans|carrot', 60), base('dates', 'dates|raisins', 6), maybe(base('peanuts', 'peanuts', 10))],
+    steps: ['Dry-toast the {protein} in a non-stick pan until golden.', 'Pound garlic, chilli and the {dates} with lime juice and salt.', 'Bruise the {beans} and {tomato} in the dressing, then toss with the shredded {papaya}.', ['peanuts', 'Scatter over the dry-roasted {peanuts}.'], 'Serve the protein on top.'],
+  },
+  {
+    id: 'pho', title: 'Pho chay with {protein}', cuisine: 'Vietnamese', minutes: 30, waterGrams: 350,
+    about: 'Star anise broth with noodles and fresh herbs',
+    aka: 'pho|pho chay|vietnamese soup|vietnamese noodle soup|soup'.split('|'),
+    lines: [base('noodles', 'rice-noodles', 50), base('protein', 'tofu|edamame|tempeh', 110), veg('greens', 'cabbage|spinach|broccoli', 130), veg('onion', 'onion|leek', 60), maybe(veg('mushroom', 'mushroom', 90)), maybe(veg('sprouts', 'sprouts', 70))],
+    steps: ['Char the {onion} and ginger in a dry pan until black at the edges.', 'Simmer them in water with star anise, cinnamon, clove and salt for 20 minutes. Strain.', ['mushroom', 'Simmer the {mushroom} in the broth.'], 'Add the {protein} and {greens} for 2 minutes. Cook the {noodles} separately.', ['sprouts', 'Add the {sprouts}.'], 'Pour the broth over the noodles and pile on basil, mint, chilli and lime.'],
+  },
+  {
+    id: 'bun-chay', title: 'Bun chay noodle salad with {protein}', cuisine: 'Vietnamese', minutes: 20,
+    about: 'Fresh rice-paper-roll flavours in a bowl',
+    aka: 'bun chay|summer rolls|spring rolls|rice paper rolls|goi cuon|vietnamese salad|banh mi'.split('|'),
+    lines: [base('noodles', 'rice-noodles', 45), base('protein', 'tofu|tempeh|edamame', 110), veg('carrot', 'carrot', 80), veg('cucumber', 'cucumber', 150), veg('lettuce', 'lettuce|cabbage', 80), maybe(base('peanuts', 'peanuts', 8))],
+    steps: ['Cook the {noodles}, rinse cold, and drain.', 'Toss the shredded {carrot} with rice vinegar and salt.', 'Brown the {protein} in a dry non-stick pan with garlic and pepper.', 'Layer the {lettuce}, sliced {cucumber}, noodles, carrot and protein. Dress with lime, chilli, garlic and mint.', ['peanuts', 'Top with the dry-roasted, crushed {peanuts}.']],
+  },
+  {
+    id: 'gado-gado', title: 'Gado-gado with light peanut sauce', cuisine: 'Indonesian', minutes: 25,
+    about: 'Steamed vegetables with a warm peanut dressing',
+    aka: 'gado gado|gado-gado|satay|peanut sauce salad|pecel'.split('|'),
+    lines: [veg('beans', 'green-beans|broccoli|spinach', 120), veg('cabbage', 'cabbage|cauliflower', 120), base('potato', 'potato|sweet-potato', 90), base('protein', 'tempeh|tofu|paneer', 60), base('peanuts', 'peanuts', 14), maybe(veg('cucumber', 'cucumber', 100))],
+    steps: ['Steam the {potato} for 12 minutes, adding the {beans} and {cabbage} for the last 4.', 'Brown the {protein} in a dry pan.', 'Dry-roast the {peanuts} and blend with garlic, chilli, tamarind or lime, salt and hot water until pourable.', ['cucumber', 'Slice the {cucumber} for the plate.'], 'Arrange everything and spoon the sauce over.'],
+  },
+];

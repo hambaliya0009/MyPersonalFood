@@ -89,6 +89,9 @@ export function RecipeScreen({ request, understood, state, update, onBack }: Pro
   const newFoods = (understood?.avoid ?? []).filter((i) => !state.profile.avoidIngredients.includes(i));
   const leftOut = [...newAllergens, ...newFoods.map((i) => shortName(ingredient(i)))];
 
+  const asked = request.asked ?? [];
+  const askedButLeftOut = asked.length > 0 && !meals.some((m) => asked.includes(m.main.recipe.id)) && !sweets.some((s) => asked.includes(s.recipe.id));
+
   const portions = [...main.portions, ...sweet.portions];
   const checkLabels = portions.filter((p) => CHECK_LABEL.includes(p.ingredient.id)).map((p) => shortName(p.ingredient));
 
@@ -97,6 +100,7 @@ export function RecipeScreen({ request, understood, state, update, onBack }: Pro
       {back}
       <section className="hero">
         <h1>{main.title}</h1>
+        {main.recipe.about && <p className="about">{main.recipe.about}</p>}
         <p>{main.recipe.minutes} minutes · {main.recipe.cuisine} · for one</p>
         <dl>
           <div><dt>Calories</dt><dd>~{Math.round(meal.kcal / 5) * 5}</dd></div>
@@ -105,7 +109,10 @@ export function RecipeScreen({ request, understood, state, update, onBack }: Pro
         </dl>
       </section>
 
-      {meal.toBuy.length > 0 && <p className="banner">You still need: <strong>{list(meal.toBuy)}</strong></p>}
+      {understood?.missingDish && <p className="banner">There's no recipe for {understood.missingDish} yet, so this is the closest.</p>}
+      {understood?.unread && <p className="banner">I don't know “{understood.unread}” yet. Try another name for it, or tap foods from the list.</p>}
+      {askedButLeftOut && <p className="banner">What you asked for doesn't fit this meal's calories or the foods you leave out, so this is the closest.</p>}
+      {meal.toBuy.length > 0 && <p className="banner">You still need: <strong>{list(meal.toBuy.map((name) => name.split(',')[0]!))}</strong></p>}
       {!meal.fitsTime && <p className="banner">This takes longer than you asked for.</p>}
       {(understood?.declined ?? []).map((reason) => <p className="banner" key={reason}>{reason}</p>)}
       {understood && understood.unknownFoods.length > 0 && <p className="hint">No recipe uses {list(understood.unknownFoods)} yet.</p>}
@@ -127,6 +134,7 @@ export function RecipeScreen({ request, understood, state, update, onBack }: Pro
       <section className="sweet">
         <p className="label">And something sweet</p>
         <h2 aria-live="polite">{sweet.title}</h2>
+        {sweet.recipe.about && <p>{sweet.recipe.about}</p>}
         <Ingredients dish={sweet} />
         <Steps dish={sweet} />
         {sweets.length > 1 && <button className="outline" onClick={() => setSweetIndex((i) => (i + 1) % sweets.length)}>Another sweet</button>}

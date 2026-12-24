@@ -11,6 +11,10 @@ export interface MealRequest {
   /** Recipe ids that suit what the person asked for, best first. Only a preference: every rule still applies. */
   wishedMains?: string[];
   wishedSweets?: string[];
+  /** Recipe ids of a dish or cuisine asked for by name: these come first, even if there is shopping to do. */
+  asked?: string[];
+  /** Ingredient ids to use where a recipe allows a choice, even if not in the kitchen. */
+  wants?: string[];
   profile: Pick<Profile, 'avoidAllergens' | 'avoidIngredients' | 'cuisines'>;
   feedback: Record<string, RecipeFeedback>;
 }
@@ -67,6 +71,7 @@ export const shortName = (i: Ingredient) => i.name.split(/[,(]/)[0]!.trim().toLo
 /** Pick an ingredient for every line, or null when an essential one is ruled out for this person. */
 function choose(recipe: Recipe, req: MealRequest): Chosen[] | null {
   const have = new Set(req.kitchen);
+  const wants = req.wants ?? [];
   const allowed = (id: string) =>
     !req.profile.avoidIngredients.includes(id) &&
     !ingredient(id).allergens.some((a) => req.profile.avoidAllergens.includes(a));
@@ -75,11 +80,12 @@ function choose(recipe: Recipe, req: MealRequest): Chosen[] | null {
   const taken = new Set<string>();
   for (const line of recipe.lines) {
     const options = line.use.filter((id) => allowed(id) && !taken.has(id));
+    const wanted = options.find((id) => wants.includes(id));
     const owned = options.find((id) => have.has(id));
-    const id = owned ?? (line.optional ? undefined : options[0]);
+    const id = wanted ?? owned ?? (line.optional ? undefined : options[0]);
     if (id) {
       taken.add(id);
-      chosen.push({ line, ingredient: ingredient(id), missing: !owned });
+      chosen.push({ line, ingredient: ingredient(id), missing: !have.has(id) });
     } else if (!line.optional) {
       return null;
     }
@@ -101,7 +107,7 @@ function buildDish(recipe: Recipe, chosen: Chosen[], scale: number): Dish {
   };
   return {
     recipe,
-    title: fill(recipe.title),
+    title: fill(recipe.title).replace(/ flour (?=rot|bhakri)/, ' '),
     portions,
     steps: recipe.steps.flatMap((s) => (typeof s === 'string' ? [fill(s)] : names.has(s[0]) ? [fill(s[1])] : [])),
     kcal: sum(portions.map((p) => p.kcal)),
@@ -145,13 +151,14 @@ export function sweetOptions(req: MealRequest): Dish[] {
   return SWEETS.flatMap((recipe) => {
     const chosen = choose(recipe, req);
     if (!chosen) return [];
-    const dish = [1, 0.75, 0.5].map((scale) => buildDish(recipe, chosen, scale)).find((d) => d.kcal <= budget * 1.3);
+    const asked = req.asked?.includes(recipe.id) ?? false;
+    const dish = [1, 0.75, 0.5].map((scale) => buildDish(recipe, chosen, scale)).find((d) => d.kcal <= budget * (asked ? 2 : 1.3));
     if (!dish) return [];
     const missing = chosen.filter((c) => c.missing).length;
     const feedback = req.feedback[recipe.id]?.verdict;
-    return [{ dish, missing, rank: Math.abs(dish.kcal - budget) - wish(recipe.id, req.wishedSweets) * 80 + (feedback === 'loved' ? -40 : feedback === 'no' ? 200 : 0) }];
+    return [{ dish, asked, missing, rank: Math.abs(dish.kcal - budget) - wish(recipe.id, req.wishedSweets) * 80 + (feedback === 'loved' ? -40 : feedback === 'no' ? 200 : 0) }];
   })
-    .sort((a, b) => a.missing - b.missing || a.rank - b.rank)
+    .sort((a, b) => Number(b.asked) - Number(a.asked) || a.missing - b.missing || a.rank - b.rank)
     .map((s) => s.dish);
 }
 
@@ -189,7 +196,7 @@ function score(meal: Meal, req: MealRequest): number {
   const favourite = req.profile.cuisines.includes(recipe.cuisine);
   let points = volume + protein + usesUp + (past?.verdict === 'loved' ? 6 : 0);
   if (req.timeMode === 'new') {
-    points += (past?.cooked.length ? -25 : 0) + (favourite || recipe.cuisine === 'Indian' ? 0 : 15);
+    points += (past?.cooked.length ? -25 : 0) + (favourite ? 0 : 15);
   } else {
     points += favourite ? 8 : 0;
   }
@@ -201,17 +208,32 @@ function score(meal: Meal, req: MealRequest): number {
 }
 
 /**
- * Meals for this kitchen, best first. With an empty kitchen everything has to be bought,
- * so only the wishes count. Otherwise, meals that need nothing from the shop come before
+ * Meals for this kitchen, best first. A dish asked for by name leads. With an empty kitchen
+ * everything has to be bought, so only the wishes count. Otherwise, meals that use none of the
+ * kitchen come last, meals that need nothing from the shop come before
  * those that do, then meals that fit the time, then the highest score
  * (big plate, high protein, uses up what is there).
  */
 export function suggestMeals(req: MealRequest): Meal[] {
   const sweet = sweetOptions(req)[0];
   if (!sweet) return [];
-  return MAINS.filter((r) => req.feedback[r.id]?.verdict !== 'no')
+  const asked = (r: Recipe) => req.asked?.includes(r.id) ?? false;
+  return MAINS.filter((r) => asked(r) || req.feedback[r.id]?.verdict !== 'no')
     .flatMap((r) => buildMeal(r.id, sweet, req) ?? [])
-    .map((meal) => ({ meal, missing: req.kitchen.length ? meal.main.portions.filter((p) => p.missing).length : 0, points: score(meal, req) }))
-    .sort((a, b) => a.missing - b.missing || Number(b.meal.fitsTime) - Number(a.meal.fitsTime) || b.points - a.points)
+    .map((meal) => {
+      const { recipe, portions } = meal.main;
+      const missing = portions.filter((p) => p.missing).length;
+      // Someone who asks only for lapsi most likely wants the rest of the plate to match.
+      const pairs = req.asked?.includes(sweet.recipe.id) && recipe.cuisine === sweet.recipe.cuisine;
+      return {
+        meal,
+        asked: asked(recipe),
+        wanted: asked(recipe) ? portions.filter((p) => req.wants?.includes(p.ingredient.id)).length : 0,
+        usesKitchen: missing < portions.length,
+        missing: req.kitchen.length ? missing : 0,
+        points: score(meal, req) + (pairs ? 40 : 0),
+      };
+    })
+    .sort((a, b) => Number(b.asked) - Number(a.asked) || b.wanted - a.wanted || Number(b.usesKitchen) - Number(a.usesKitchen) || a.missing - b.missing || Number(b.meal.fitsTime) - Number(a.meal.fitsTime) || b.points - a.points)
     .map((s) => s.meal);
 }

@@ -1,4 +1,5 @@
 import { isIngredient } from './data/ingredients';
+import { CUISINES, INDIAN_CUISINES } from './data/recipes';
 import type { AppState, Profile } from './types';
 
 export const emptyProfile: Profile = {
@@ -11,6 +12,9 @@ export const initialState: AppState = {
   version: 1, profile: emptyProfile, kitchen: [], mealSize: 'normal', timeMode: 'quick', feedback: {},
 };
 
+/** Cuisine names used before the list was split up. */
+const OLD_CUISINES: Record<string, string[]> = { Indian: INDIAN_CUISINES, Mediterranean: ['Greek'] };
+
 /** Fill in fields added since the data was saved, and drop foods that no longer exist. */
 export function restore(saved: unknown): AppState {
   if (!saved || typeof saved !== 'object') return initialState;
@@ -21,7 +25,7 @@ export function restore(saved: unknown): AppState {
     mealSize: s.mealSize ?? initialState.mealSize,
     timeMode: s.timeMode ?? initialState.timeMode,
     feedback: s.feedback ?? {},
-    profile: { ...profile, avoidIngredients: profile.avoidIngredients.filter(isIngredient) },
+    profile: { ...profile, cuisines: [...new Set(profile.cuisines.flatMap((c) => OLD_CUISINES[c] ?? c))].filter((c) => CUISINES.includes(c)), avoidIngredients: profile.avoidIngredients.filter(isIngredient) },
     kitchen: (s.kitchen ?? []).filter(isIngredient),
   };
 }

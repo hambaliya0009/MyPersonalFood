@@ -36,6 +36,10 @@ export interface Recipe {
   id: string;
   title: string;
   cuisine: string;
+  /** Names people call this dish, in any language, for understanding requests. */
+  aka: string[];
+  /** One plain-English line, for those who don't know the dish by name. */
+  about?: string;
   minutes: number;
   /** Water that ends up on the plate (soups, dals, porridge). */
   waterGrams?: number;

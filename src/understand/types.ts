@@ -13,6 +13,14 @@ export interface Understanding {
   timeMode?: TimeMode;
   /** Only when they named a number of minutes. */
   maxMinutes?: number;
+  /** Recipe ids (meals or sweets) of a dish or cuisine they asked for by name. */
+  asked: string[];
+  /** Ingredient ids to make that dish with, e.g. bajri for "bajrana rotla". */
+  wants: string[];
+  /** A dish they named that the app has no recipe for. */
+  missingDish?: string;
+  /** Words the on-device reader didn't know. Not set when Claude read the sentence. */
+  unread?: string;
   /** Recipe ids that suit the mood, dish or craving they described, best first. */
   wishedMains: string[];
   wishedSweets: string[];
