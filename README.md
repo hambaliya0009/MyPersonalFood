@@ -14,6 +14,7 @@ You say it your way, such as "palak, dahi, 15 minutes, something light", and get
 - **One box.** Say what you have and what you feel like, in English or with the names used at home ("bajrana rotla", "ghau", "lapsi", "palak"), or tap foods from a list. Oil, sugar, eggs and meat are declined with a suggestion for what to use instead.
 - **Meal and sweet.** 90 mains and 22 sweets from 32 cuisines, with Gujarati food covered most deeply (30 dishes), resized to a light, normal or filling meal, with substitutions based on what you have. If something is missing, the app says what to buy.
 - **About me (optional).** A few questions, one at a time, size meals for your goal. You can also set foods you don't eat and cuisines you love.
+- **Shake and one meal (optional).** Have a protein shake in the morning and one main meal later. The app shares the day's calories between them, adds sides so the one meal is a full plate, and says so if the day still falls short.
 - **Feedback.** "Loved it", "It was okay" and "Not for me" change what is offered next.
 
 Next: a weekly planner from a rough shopping list, your own recipes, and suggestions that learn your habits.

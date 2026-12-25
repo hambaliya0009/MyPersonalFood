@@ -1,10 +1,10 @@
 import { useState } from 'react';
 import { ingredient } from '../data/ingredients';
 import { MAINS, REGIONS } from '../data/recipes';
-import type { EnergyResult } from '../engine/energy';
+import { planShakeDay, type EnergyResult } from '../engine/energy';
 import type { Allergen, AppState, Profile } from '../types';
 import { SizeQuestions } from './SizeQuestions';
-import { Chip, FoodSearch } from './parts';
+import { Chip, Choice, FoodSearch } from './parts';
 
 interface Props {
   state: AppState;
@@ -22,6 +22,9 @@ export function MeScreen({ state, energy, update }: Props) {
   const set = (change: Partial<Profile>) => update((s) => ({ ...s, profile: { ...s.profile, ...change } }));
   const hidden = MAINS.filter((r) => state.feedback[r.id]?.verdict === 'no').length;
 
+  const shakeDay = energy.status !== 'unsupported' && p.eating === 'shake';
+  const day = planShakeDay(energy);
+
   if (asking) return <SizeQuestions profile={p} set={set} onDone={() => { setAsking(false); window.scrollTo(0, 0); }} />;
 
   return (
@@ -33,7 +36,9 @@ export function MeScreen({ state, energy, update }: Props) {
         <h2>My meal size</h2>
         {energy.status === 'ok' ? (
           <>
-            <p><strong>About {energy.plan.mealTarget} kcal a meal</strong>, {energy.plan.dailyTarget.toLocaleString('en')} a day.</p>
+            {shakeDay
+              ? <p><strong>About {energy.plan.dailyTarget.toLocaleString('en')} kcal a day</strong>, shared between your shake and your meal.</p>
+              : <p><strong>About {energy.plan.mealTarget} kcal a meal</strong>, {energy.plan.dailyTarget.toLocaleString('en')} a day.</p>}
             {energy.plan.notes.map((n) => <p key={n}>{n}</p>)}
             <p className="hint">This is an estimate. If you are pregnant or have a condition such as diabetes, ask your doctor first.</p>
           </>
@@ -42,6 +47,22 @@ export function MeScreen({ state, energy, update }: Props) {
         )}
         <button className="outline" onClick={() => setAsking(true)}>{energy.status === 'missing' ? 'Size my meals' : 'Change my answers'}</button>
       </section>
+
+      {energy.status !== 'unsupported' && (
+        <section>
+          <h2>How I eat</h2>
+          <Choice label="How I eat" hideLabel value={p.eating} onChange={(eating) => set({ eating })}
+            options={[{ value: 'meals', label: 'Regular meals' }, { value: 'shake', label: 'Shake + one meal', sub: 'shake in the morning' }]} />
+          {shakeDay && (
+            <>
+              <p>Morning shake <strong>~{day.shake} kcal</strong>, one main meal <strong>~{day.meal.toLocaleString('en')} kcal</strong>.</p>
+              {day.short > 0 && <p>That is about {day.short} kcal under your target, because one meal can only hold so much. Add a snack or a second shake.</p>}
+              {energy.status === 'missing' && <p className="hint">This uses {day.day.toLocaleString('en')} kcal a day until you size your meals above.</p>}
+              <p className="hint">Long gaps between meals don't suit everyone. If you are pregnant, take medicine for diabetes or blood pressure, or have had an eating disorder, ask your doctor first.</p>
+            </>
+          )}
+        </section>
+      )}
 
       <section>
         <h2>Foods I don't eat</h2>

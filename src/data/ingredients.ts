@@ -5,6 +5,7 @@ import type { Allergen, Ingredient, IngredientGroup } from '../types';
  * Sources: USDA FoodData Central (SR Legacy) for most foods; Indian Food Composition
  * Tables 2017 (National Institute of Nutrition) for Indian foods such as paneer, bajri, jowar,
  * poha, moraiyo, dals, methi, ridge gourd, karela, tindora, guvar and patra leaves.
+ * Sattu is estimated from chana dal, less the water lost in roasting.
  * "plate" (weight after cooking) is a kitchen approximation, not from those tables.
  */
 type Row = [
@@ -75,6 +76,8 @@ const rows: Record<IngredientGroup, Row[]> = {
     ['yogurt', 'Dahi (plain yogurt)', 61, 3.5, 1, 'dahi,curd,yogurt,yoghurt,plain yogurt,chaas,chhash,chhaas,mattha,buttermilk,lassi dahi', ['dairy'], ['tbsp', 15]],
     ['greek-yogurt', 'Greek yogurt, fat-free', 59, 10.2, 1, 'greek yogurt,hung curd,skyr', ['dairy'], ['tbsp', 15]],
     ['milk', 'Milk, 1%', 42, 3.4, 1, 'milk,low fat milk,doodh,dudh', ['dairy'], ['tbsp', 15]],
+    ['soy-milk', 'Soy milk, unsweetened', 33, 2.9, 1, 'soy milk,soya milk,soymilk', ['soy'], ['tbsp', 15]],
+    ['whey', 'Protein powder (whey), unsweetened', 352, 78, 1, 'protein powder,whey,whey protein,whey powder', ['dairy'], ['tbsp', 8]],
     ['paneer', 'Paneer', 258, 18.9, 0.95, 'panir,cottage cheese cubes', ['dairy']],
     ['cottage-cheese', 'Cottage cheese, low-fat', 81, 10.5, 1, 'cottage cheese', ['dairy'], ['tbsp', 15]],
     ['tofu', 'Tofu, firm', 78, 9, 0.9, 'bean curd', ['soy']],
@@ -83,6 +86,7 @@ const rows: Record<IngredientGroup, Row[]> = {
   ],
   'Grains and flours': [
     ['besan', 'Besan (chickpea flour)', 387, 22.4, 2, 'besan,chickpea flour,gram flour,chana flour,chana no lot,besan no lot,gram', [], ['tbsp', 8]],
+    ['sattu', 'Sattu (roasted chana flour)', 370, 22, 1, 'sattu,roasted chana,shekela chana,sattu powder,chana sattu', [], ['tbsp', 8]],
     ['bajri', 'Bajri flour', 348, 11, 1.5, 'bajri,bajra,pearl millet flour,millet flour,bajri no lot,bajra no lot,bajro', [], ['tbsp', 8]],
     ['jowar', 'Jowar flour', 334, 10, 1.5, 'jowar,juvar,sorghum flour,jowar no lot,jwari,juwar,jawar', [], ['tbsp', 8]],
     ['corn-flour', 'Makai flour', 361, 6.9, 1.5, 'makai flour,maize flour,cornmeal,whole corn flour,makai no lot,makki ka atta,masa,masa harina', [], ['tbsp', 8]],

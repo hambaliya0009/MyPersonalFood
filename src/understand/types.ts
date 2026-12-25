@@ -7,6 +7,10 @@ export interface Understanding {
   /** Ingredient ids to leave out of this meal. */
   avoid: string[];
   avoidAllergens: Allergen[];
+  /** They asked for a protein shake. */
+  shake?: boolean;
+  /** They asked for the one main meal of a shake-and-one-meal day. */
+  oneMeal?: boolean;
   size?: MealSize;
   /** Only when they named a number of calories. */
   kcal?: number;

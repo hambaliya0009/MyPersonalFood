@@ -53,6 +53,9 @@ export type Sex = 'female' | 'male' | 'unspecified';
 export type Activity = 'low' | 'light' | 'moderate' | 'high';
 export type Goal = 'lose' | 'maintain' | 'gain';
 
+/** "shake" is a morning protein shake and one main meal for the rest of the day. */
+export type Eating = 'meals' | 'shake';
+
 export interface Profile {
   name: string;
   age: number | null;
@@ -64,6 +67,8 @@ export interface Profile {
   /** YYYY-MM-DD, or empty. */
   goalDate: string;
   activity: Activity;
+  eating: Eating;
+  /** Used when eating regular meals. */
   mealsPerDay: number;
   cuisines: string[];
   avoidAllergens: Allergen[];
@@ -82,5 +87,7 @@ export interface AppState {
   kitchen: string[];
   mealSize: MealSize;
   timeMode: TimeMode;
+  /** The morning shake last chosen. */
+  shakeId?: string;
   feedback: Record<string, RecipeFeedback>;
 }

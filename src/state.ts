@@ -4,7 +4,7 @@ import type { AppState, Profile } from './types';
 
 export const emptyProfile: Profile = {
   name: '', age: null, sex: 'unspecified', heightCm: null, weightKg: null,
-  goal: 'lose', goalWeightKg: null, goalDate: '', activity: 'light', mealsPerDay: 3,
+  goal: 'lose', goalWeightKg: null, goalDate: '', activity: 'light', eating: 'meals', mealsPerDay: 3,
   cuisines: [], avoidAllergens: [], avoidIngredients: [],
 };
 
@@ -24,6 +24,7 @@ export function restore(saved: unknown): AppState {
     version: 1,
     mealSize: s.mealSize ?? initialState.mealSize,
     timeMode: s.timeMode ?? initialState.timeMode,
+    ...(s.shakeId && { shakeId: s.shakeId }),
     feedback: s.feedback ?? {},
     profile: { ...profile, cuisines: [...new Set(profile.cuisines.flatMap((c) => OLD_CUISINES[c] ?? c))].filter((c) => CUISINES.includes(c)), avoidIngredients: profile.avoidIngredients.filter(isIngredient) },
     kitchen: (s.kitchen ?? []).filter(isIngredient),

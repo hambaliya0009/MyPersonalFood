@@ -1,5 +1,5 @@
 import { ingredient } from '../data/ingredients';
-import { MAINS, SWEETS } from '../data/recipes';
+import { INDIAN_CUISINES, MAINS, SHAKES, SIDES, SWEETS } from '../data/recipes';
 import type { Ingredient, Profile, Recipe, RecipeFeedback, RecipeLine, TimeMode } from '../types';
 
 export interface MealRequest {
@@ -15,6 +15,8 @@ export interface MealRequest {
   asked?: string[];
   /** Ingredient ids to use where a recipe allows a choice, even if not in the kitchen. */
   wants?: string[];
+  /** The main meal of a shake-and-one-meal day: a full plate with sides. */
+  oneMeal?: boolean;
   profile: Pick<Profile, 'avoidAllergens' | 'avoidIngredients' | 'cuisines'>;
   feedback: Record<string, RecipeFeedback>;
 }
@@ -39,12 +41,15 @@ export interface Dish {
 
 export interface Meal {
   main: Dish;
+  /** Only for a one-meal day. */
+  sides: Dish[];
   sweet: Dish;
   kcal: number;
   protein: number;
   plateGrams: number;
   /** Ingredients to get before cooking; empty when everything is in the kitchen. */
   toBuy: string[];
+  minutes: number;
   fitsTime: boolean;
   usedCount: number;
 }
@@ -52,6 +57,15 @@ export interface Meal {
 interface Chosen { line: RecipeLine; ingredient: Ingredient; missing: boolean }
 
 const MODE_MAX_MINUTES: Record<TimeMode, number> = { quick: 15, relaxed: 35, new: 40 };
+/** One meal for the day gets more cooking time. */
+const ONE_MEAL_EXTRA_MINUTES = 15;
+/** Sides are mostly made while the main cooks. */
+const MINUTES_PER_SIDE = 5;
+const ONE_MEAL_MAIN_SHARE = 0.55;
+const ONE_MEAL_MAX_SWEET = 200;
+const MAX_SIDES = 3;
+const SIDE_KCAL = 180;
+const COMFORTABLE_PLATE_GRAMS = 1500;
 const MIN_SCALE = 0.6;
 const COMFORTABLE_SCALE = 0.85;
 const MAX_SCALE = 2.2;
@@ -69,7 +83,7 @@ const sum = (list: number[]) => list.reduce((a, b) => a + b, 0);
 export const shortName = (i: Ingredient) => i.name.split(/[,(]/)[0]!.trim().toLowerCase();
 
 /** Pick an ingredient for every line, or null when an essential one is ruled out for this person. */
-function choose(recipe: Recipe, req: MealRequest): Chosen[] | null {
+function choose(recipe: Recipe, req: Pick<MealRequest, 'kitchen' | 'profile' | 'wants'>): Chosen[] | null {
   const have = new Set(req.kitchen);
   const wants = req.wants ?? [];
   const allowed = (id: string) =>
@@ -147,12 +161,13 @@ function fitWithExtras(recipe: Recipe, chosen: Chosen[], maxKcal: number): Dish 
 
 /** Sweets this person can eat, best first: what they have, then closest to the sweet budget. */
 export function sweetOptions(req: MealRequest): Dish[] {
-  const budget = req.mealKcal * SWEET_SHARE;
+  const budget = req.oneMeal ? Math.min(ONE_MEAL_MAX_SWEET, req.mealKcal * SWEET_SHARE) : req.mealKcal * SWEET_SHARE;
+  const scales = req.oneMeal ? [1.5, 1.25, 1, 0.75, 0.5] : [1, 0.75, 0.5];
   return SWEETS.flatMap((recipe) => {
     const chosen = choose(recipe, req);
     if (!chosen) return [];
     const asked = req.asked?.includes(recipe.id) ?? false;
-    const dish = [1, 0.75, 0.5].map((scale) => buildDish(recipe, chosen, scale)).find((d) => d.kcal <= budget * (asked ? 2 : 1.3));
+    const dish = scales.map((scale) => buildDish(recipe, chosen, scale)).find((d) => d.kcal <= budget * (asked ? 2 : 1.3));
     if (!dish) return [];
     const missing = chosen.filter((c) => c.missing).length;
     const feedback = req.feedback[recipe.id]?.verdict;
@@ -162,21 +177,69 @@ export function sweetOptions(req: MealRequest): Dish[] {
     .map((s) => s.dish);
 }
 
-/** One recipe with one sweet, sized to the calorie target. */
+/** Sides that round out a one-meal day: what is at home first, then the most protein, without repeating a food. */
+function pickSides(main: Dish, sweet: Dish, kcal: number, req: MealRequest): Dish[] {
+  const count = Math.min(MAX_SIDES, Math.max(1, Math.round(kcal / SIDE_KCAL)));
+  const kind = INDIAN_CUISINES.includes(main.recipe.cuisine) ? 'Indian' : 'World';
+  const options = SIDES.filter((r) => r.cuisine === 'Any' || r.cuisine === kind)
+    .flatMap((recipe) => {
+      const chosen = choose(recipe, req);
+      const dish = chosen && buildDish(recipe, chosen, 1);
+      return dish ? [{ recipe, chosen, density: dish.protein / dish.kcal, missing: req.kitchen.length ? chosen.filter((c) => c.missing).length : 0 }] : [];
+    })
+    .sort((a, b) => a.missing - b.missing || b.density - a.density);
+
+  const sides: Dish[] = [];
+  const bases = new Set([...main.portions, ...sweet.portions].map((p) => p.ingredient.id));
+  let left = kcal;
+  for (const { recipe, chosen } of options) {
+    if (sides.length === count) break;
+    const foods = chosen.filter((c) => c.line.role === 'base').map((c) => c.ingredient.id);
+    if (foods.some((id) => bases.has(id))) continue;
+    const dish = fitDish(recipe, chosen, left / (count - sides.length), MIN_SCALE);
+    if (!dish) continue;
+    sides.push(dish);
+    foods.forEach((id) => bases.add(id));
+    left -= dish.kcal;
+  }
+  return sides;
+}
+
+/** Protein shakes this person can have, best first: the fruit they named, what they have, then the most protein. */
+export function shakeOptions(req: Pick<MealRequest, 'kitchen' | 'profile' | 'wants'>, kcal: number): (Dish & { toBuy: string[] })[] {
+  return SHAKES.flatMap((recipe) => {
+    const chosen = choose(recipe, req);
+    const dish = chosen && fitDish(recipe, chosen, kcal + TOLERANCE_KCAL, MIN_SCALE);
+    return dish ? [{ ...dish, toBuy: dish.portions.filter((p) => p.missing).map((p) => p.ingredient.name) }] : [];
+  }).sort((a, b) => wantedIn(b, req.wants) - wantedIn(a, req.wants) || (req.kitchen.length ? a.toBuy.length - b.toBuy.length : 0) || b.protein - a.protein);
+}
+
+const wantedIn = (dish: Dish, wants: string[] = []) => dish.portions.filter((p) => wants.includes(p.ingredient.id)).length;
+
+/** One recipe with one sweet, and sides on a one-meal day, sized to the calorie target. */
 export function buildMeal(recipeId: string, sweet: Dish, req: MealRequest): Meal | null {
   const recipe = MAINS.find((r) => r.id === recipeId);
   const chosen = recipe && choose(recipe, req);
-  const main = chosen && fitWithExtras(recipe, chosen, req.mealKcal + TOLERANCE_KCAL - sweet.kcal);
+  if (!chosen) return null;
+  const room = req.mealKcal + TOLERANCE_KCAL - sweet.kcal;
+  let main = fitWithExtras(recipe, chosen, req.oneMeal ? req.mealKcal * ONE_MEAL_MAIN_SHARE : room);
   if (!main) return null;
-  const portions = [...main.portions, ...sweet.portions];
+  const sides = req.oneMeal ? pickSides(main, sweet, room - main.kcal, req) : [];
+  // Whatever the sides couldn't fill goes back to the main dish.
+  if (sides.length) main = fitWithExtras(recipe, chosen, room - sum(sides.map((s) => s.kcal))) ?? main;
+  const dishes = [main, ...sides, sweet];
+  const portions = dishes.flatMap((d) => d.portions);
+  const minutes = main.recipe.minutes + sides.length * MINUTES_PER_SIDE;
   return {
     main,
+    sides,
     sweet,
-    kcal: main.kcal + sweet.kcal,
-    protein: main.protein + sweet.protein,
-    plateGrams: main.plateGrams + sweet.plateGrams,
+    minutes,
+    kcal: sum(dishes.map((d) => d.kcal)),
+    protein: sum(dishes.map((d) => d.protein)),
+    plateGrams: sum(dishes.map((d) => d.plateGrams)),
     toBuy: [...new Set(portions.filter((p) => p.missing).map((p) => p.ingredient.name))],
-    fitsTime: main.recipe.minutes <= (req.maxMinutes ?? MODE_MAX_MINUTES[req.timeMode]),
+    fitsTime: minutes <= (req.maxMinutes ?? MODE_MAX_MINUTES[req.timeMode] + (req.oneMeal ? ONE_MEAL_EXTRA_MINUTES : 0)),
     usedCount: new Set(portions.filter((p) => !p.missing).map((p) => p.ingredient.id)).size,
   };
 }
@@ -190,7 +253,7 @@ function wish(id: string, wishes: string[] = []): number {
 function score(meal: Meal, req: MealRequest): number {
   const { recipe } = meal.main;
   const past = req.feedback[recipe.id];
-  const volume = Math.min(2.5, meal.plateGrams / meal.kcal) * 16;
+  const volume = req.oneMeal ? 0 : Math.min(2.5, meal.plateGrams / meal.kcal) * 16;
   const protein = Math.min(9, (meal.protein / meal.kcal) * 100) * 3;
   const usesUp = Math.min(6, meal.main.portions.filter((p) => !p.missing).length) * 2.5;
   const favourite = req.profile.cuisines.includes(recipe.cuisine);
@@ -202,6 +265,8 @@ function score(meal: Meal, req: MealRequest): number {
   }
   points += wish(recipe.id, req.wishedMains) * 40;
   if (req.timeMode === 'relaxed') points += recipe.minutes > 15 ? 12 : 0;
+  // A whole day's food on one plate is big already; past this it is hard to finish.
+  if (req.oneMeal) points -= Math.max(0, meal.plateGrams - COMFORTABLE_PLATE_GRAMS) * 0.05;
   // Being far under the target means the plate would not satisfy.
   points -= Math.max(0, req.mealKcal - meal.kcal - 40) * 0.15;
   return points;

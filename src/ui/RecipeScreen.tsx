@@ -1,11 +1,15 @@
 import { useMemo, useState } from 'react';
 import { ingredient } from '../data/ingredients';
-import { buildMeal, shortName, suggestMeals, sweetOptions, type Dish, type MealRequest, type Portion } from '../engine/suggest';
+import { buildMeal, shortName, suggestMeals, shakeOptions, sweetOptions, type MealRequest } from '../engine/suggest';
+import type { DayPlan } from '../engine/energy';
 import type { AppState, RecipeFeedback } from '../types';
 import type { Understanding } from '../understand';
+import { about, Ingredients, labelNote, list, shopping, Steps } from './dish';
+import { pickShake } from './ShakeScreen';
 
 interface Props {
   request: MealRequest;
+  day: DayPlan;
   understood: Understanding | null;
   state: AppState;
   update: (change: (s: AppState) => AppState) => void;
@@ -13,33 +17,10 @@ interface Props {
 }
 
 const MAX_COOKED_DATES = 60;
-/** Packaged foods that often hide oil, sugar or gelatin. */
-const CHECK_LABEL = ['greek-yogurt', 'cottage-cheese', 'tofu', 'pasta', 'cocoa', 'rice-noodles'];
 
 const today = () => new Date().toLocaleDateString('en-CA');
-const list = (items: string[]) => new Intl.ListFormat('en', { type: 'conjunction' }).format(items);
 
-function household({ ingredient: { unit }, grams }: Portion): string {
-  if (!unit) return '';
-  const [name, weight] = unit[0] === 'tbsp' && grams / unit[1] >= 12 ? ['cup', unit[1] * 16] : unit;
-  const amount = Math.round((grams / weight) * 2) / 2;
-  if (amount < 0.5) return '';
-  const text = amount === 0.5 ? '½' : `${Math.floor(amount)}${amount % 1 ? '½' : ''}`;
-  const plural = amount > 1 && !['medium', 'tbsp', 'tsp'].includes(name);
-  return `about ${text} ${plural ? (name === 'berry' ? 'berries' : `${name}s`) : name}`;
-}
-
-const Ingredients = ({ dish }: { dish: Dish }) => (
-  <ul className="portions">
-    {dish.portions.map((p) => (
-      <li key={p.ingredient.id}><span>{p.ingredient.name}<small>{household(p)}</small></span><strong>{p.grams} g</strong></li>
-    ))}
-  </ul>
-);
-
-const Steps = ({ dish }: { dish: Dish }) => <ol>{dish.steps.map((s) => <li key={s}>{s}</li>)}</ol>;
-
-export function RecipeScreen({ request, understood, state, update, onBack }: Props) {
+export function RecipeScreen({ request, day, understood, state, update, onBack }: Props) {
   // The request is a snapshot, so the order stays put while the person taps feedback.
   const meals = useMemo(() => suggestMeals(request), [request]);
   const sweets = useMemo(() => sweetOptions(request), [request]);
@@ -66,7 +47,8 @@ export function RecipeScreen({ request, understood, state, update, onBack }: Pro
     );
   }
 
-  const { main, sweet } = meal;
+  const { main, sides, sweet } = meal;
+  const shake = request.oneMeal ? pickShake(shakeOptions(request, day.shake), state.shakeId) : undefined;
   const id = main.recipe.id;
   const mine = state.feedback[id] ?? { cooked: [] };
   const cookedToday = mine.cooked.includes(today());
@@ -92,8 +74,8 @@ export function RecipeScreen({ request, understood, state, update, onBack }: Pro
   const asked = request.asked ?? [];
   const askedButLeftOut = asked.length > 0 && !meals.some((m) => asked.includes(m.main.recipe.id)) && !sweets.some((s) => asked.includes(s.recipe.id));
 
-  const portions = [...main.portions, ...sweet.portions];
-  const checkLabels = portions.filter((p) => CHECK_LABEL.includes(p.ingredient.id)).map((p) => shortName(p.ingredient));
+  const portions = [main, ...sides, sweet].flatMap((d) => d.portions);
+  const labels = labelNote(portions);
 
   return (
     <>
@@ -101,18 +83,18 @@ export function RecipeScreen({ request, understood, state, update, onBack }: Pro
       <section className="hero">
         <h1>{main.title}</h1>
         {main.recipe.about && <p className="about">{main.recipe.about}</p>}
-        <p>{main.recipe.minutes} minutes · {main.recipe.cuisine} · for one</p>
+        <p>{meal.minutes} minutes · {main.recipe.cuisine} · for one</p>
         <dl>
-          <div><dt>Calories</dt><dd>~{Math.round(meal.kcal / 5) * 5}</dd></div>
+          <div><dt>Calories</dt><dd>~{about(meal.kcal, 5)}</dd></div>
           <div><dt>Protein</dt><dd>~{Math.round(meal.protein)} g</dd></div>
-          <div><dt>Plate</dt><dd>~{Math.round(meal.plateGrams / 10) * 10} g</dd></div>
+          <div><dt>Plate</dt><dd>~{about(meal.plateGrams, 10)} g</dd></div>
         </dl>
       </section>
 
       {understood?.missingDish && <p className="banner">There's no recipe for {understood.missingDish} yet, so this is the closest.</p>}
       {understood?.unread && <p className="banner">I don't know “{understood.unread}” yet. Try another name for it, or tap foods from the list.</p>}
       {askedButLeftOut && <p className="banner">What you asked for doesn't fit this meal's calories or the foods you leave out, so this is the closest.</p>}
-      {meal.toBuy.length > 0 && <p className="banner">You still need: <strong>{list(meal.toBuy.map((name) => name.split(',')[0]!))}</strong></p>}
+      {meal.toBuy.length > 0 && <p className="banner">You still need: <strong>{shopping(meal.toBuy)}</strong></p>}
       {!meal.fitsTime && <p className="banner">This takes longer than you asked for.</p>}
       {(understood?.declined ?? []).map((reason) => <p className="banner" key={reason}>{reason}</p>)}
       {understood && understood.unknownFoods.length > 0 && <p className="hint">No recipe uses {list(understood.unknownFoods)} yet.</p>}
@@ -123,6 +105,20 @@ export function RecipeScreen({ request, understood, state, update, onBack }: Pro
       )}
       {meals.length > 1 && <button className="outline" onClick={next}>Show me another meal</button>}
 
+      {request.oneMeal && (
+        <section>
+          <h2>Your day</h2>
+          <ul className="portions">
+            {shake && <li><span>Morning shake<small>{shake.title}</small></span><span>~{about(shake.kcal, 5)} kcal<small>~{Math.round(shake.protein)} g protein</small></span></li>}
+            <li><span>This meal<small>With its sides and sweet</small></span><span>~{about(meal.kcal, 5)} kcal<small>~{Math.round(meal.protein)} g protein</small></span></li>
+            <li><strong>Together</strong><strong>~{about(meal.kcal + (shake?.kcal ?? 0), 5)} kcal<small>~{Math.round(meal.protein + (shake?.protein ?? 0))} g protein</small></strong></li>
+          </ul>
+          {day.short > 0 && <p className="hint">Your target is {day.day.toLocaleString('en')} kcal, about {day.short} more than this. Add a snack such as fruit and dahi, or a second shake.</p>}
+          <a className="outline" href="#shake">See my shake</a>
+          {state.profile.eating !== 'shake' && <button className="link back" onClick={() => update((s) => ({ ...s, profile: { ...s.profile, eating: 'shake' } }))}>Eat this way every day</button>}
+        </section>
+      )}
+
       <section>
         <h2>You need</h2>
         <Ingredients dish={main} />
@@ -131,6 +127,14 @@ export function RecipeScreen({ request, understood, state, update, onBack }: Pro
         <h2>How to make it</h2>
         <Steps dish={main} />
       </section>
+      {sides.map((side) => (
+        <section key={side.recipe.id}>
+          <p className="label">On the side</p>
+          <h2>{side.title}</h2>
+          <Ingredients dish={side} />
+          <Steps dish={side} />
+        </section>
+      ))}
       <section className="sweet">
         <p className="label">And something sweet</p>
         <h2 aria-live="polite">{sweet.title}</h2>
@@ -155,8 +159,8 @@ export function RecipeScreen({ request, understood, state, update, onBack }: Pro
         <ul className="portions">
           {portions.map((p, i) => <li key={i}><span>{p.ingredient.name}</span><span>{Math.round(p.kcal)} kcal</span></li>)}
         </ul>
-        <p className="hint">All numbers are estimates and include the sweet. Weigh flour, dal and grains dry, and everything else raw unless it says boiled. Salt, spices, lemon, ginger, garlic, chilli, herbs and vinegar aren't listed; leave out any you don't eat.</p>
-        {checkLabels.length > 0 && <p className="hint">Check the packet for added oil, sugar or gelatin: {list(checkLabels)}.</p>}
+        <p className="hint">All numbers are estimates and include {sides.length > 0 ? 'the sides and the sweet' : 'the sweet'}. Weigh flour, dal and grains dry, and everything else raw unless it says boiled. Salt, spices, lemon, ginger, garlic, chilli, herbs and vinegar aren't listed; leave out any you don't eat.</p>
+        {labels && <p className="hint">{labels}</p>}
       </details>
     </>
   );
