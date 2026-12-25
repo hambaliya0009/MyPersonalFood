@@ -4,6 +4,11 @@ A phone-first web app that turns what is already in your kitchen into a filling 
 
 You say it your way, such as "palak, dahi, 15 minutes, something light", and get one meal: what you need, how to make it, calories, protein, plate size, and a fruit-sweetened dessert counted inside the same calories.
 
+<p>
+  <img src="docs/cook.png" width="280" alt="The Cook screen: one box to say what you have and what you feel like" />
+  <img src="docs/meal.png" width="280" alt="The meal screen: lauki and chana dal nu shaak with a bajri rotla, with calories, protein and plate size" />
+</p>
+
 ## What works today
 
 - **One box.** Say what you have and what you feel like, in English or with the names used at home ("bajrana rotla", "ghau", "lapsi", "palak"), or tap foods from a list. Oil, sugar, eggs and meat are declined with a suggestion for what to use instead.
