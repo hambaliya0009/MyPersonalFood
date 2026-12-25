@@ -5,6 +5,8 @@ import { EUROPE } from './europe';
 import { INDIA } from './india';
 import { MIDDLE_EAST_AFRICA } from './middleEastAfrica';
 
+export { SHAKES } from './shakes';
+export { SIDES } from './sides';
 export { SWEETS } from './sweets';
 
 /*

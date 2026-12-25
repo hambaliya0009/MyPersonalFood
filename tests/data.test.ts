@@ -1,9 +1,9 @@
 import { describe, expect, it } from 'vitest';
 import { INGREDIENTS, ingredient, isIngredient } from '../src/data/ingredients';
-import { CUISINES, MAINS, SWEETS } from '../src/data/recipes';
+import { CUISINES, MAINS, SHAKES, SIDES, SWEETS } from '../src/data/recipes';
 import { whyNotAllowed } from '../src/engine/foodRules';
 
-const recipes = [...MAINS, ...SWEETS];
+const recipes = [...MAINS, ...SWEETS, ...SHAKES, ...SIDES];
 const stepText = (s: (typeof recipes)[number]['steps'][number]) => (typeof s === 'string' ? s : s[1]);
 
 describe('ingredients', () => {
@@ -25,7 +25,7 @@ describe('recipes', () => {
   it('are realistic at the normal size', () => {
     for (const r of recipes) {
       const kcal = r.lines.filter((l) => !l.optional).reduce((t, l) => t + (l.grams * ingredient(l.use[0]!).kcal) / 100, 0);
-      const [lo, hi] = SWEETS.includes(r) ? [40, 150] : [170, 420];
+      const [lo, hi] = SWEETS.includes(r) ? [40, 150] : SIDES.includes(r) ? [100, 200] : [170, 420];
       expect(kcal, r.id).toBeGreaterThanOrEqual(lo);
       expect(kcal, r.id).toBeLessThanOrEqual(hi);
     }

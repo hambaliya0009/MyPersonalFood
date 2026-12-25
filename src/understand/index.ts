@@ -18,6 +18,8 @@ export function merge(words: Understanding, claude: Understanding): Understandin
   return {
     ...claude,
     avoid,
+    shake: words.shake,
+    oneMeal: words.oneMeal,
     // A dish the word list recognised by name is certain; Claude fills in the rest.
     asked: [...new Set([...words.asked, ...claude.asked])],
     wants: [...new Set([...words.wants, ...claude.wants])].filter((id) => !avoid.includes(id)),
