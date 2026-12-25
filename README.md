@@ -6,13 +6,14 @@ You say it your way, such as "palak, dahi, 15 minutes, something light", and get
 
 <p>
   <img src="docs/cook.png" width="280" alt="The Cook screen: one box to say what you have and what you feel like" />
-  <img src="docs/meal.png" width="280" alt="The meal screen: lauki and chana dal nu shaak with a bajri rotla, with calories, protein and plate size" />
+  <img src="docs/meal.png" width="280" alt="The meal screen: a bajri rotla with adad ni dal, with calories, protein and a picture of the plate" />
 </p>
 
 ## What works today
 
 - **One box.** Say what you have and what you feel like, in English or with the names used at home ("bajrana rotla", "ghau", "lapsi", "palak"), or tap foods from a list. Oil, sugar, eggs and meat are declined with a suggestion for what to use instead.
 - **Meal and sweet.** 90 mains and 22 sweets from 32 cuisines, with Gujarati food covered most deeply (30 dishes), resized to a light, normal or filling meal, with substitutions based on what you have. If something is missing, the app says what to buy.
+- **See your plate.** Every meal shows a picture of its plate, sized towards half vegetables, a quarter protein and a quarter carbs. "Change my plate" lets you resize, swap, add or take off foods, and the picture, calories, protein and recipe follow. It says gently when a plate is off balance and never stops you.
 - **About me (optional).** A few questions, one at a time, size meals for your goal. You can also set foods you don't eat and cuisines you love.
 - **Shake and one meal (optional).** Have a protein shake in the morning and one main meal later. The app shares the day's calories between them, adds sides so the one meal is a full plate, and says so if the day still falls short.
 - **Feedback.** "Loved it", "It was okay" and "Not for me" change what is offered next.
@@ -31,8 +32,9 @@ AI understands the person; tested code makes the meal.
 
 1. For each recipe, every line is filled with the first ingredient you have from a list that works there. A recipe is dropped if an essential line is ruled out by your allergies or dislikes.
 2. A sweet is chosen first, worth about 22% of the calories.
-3. The main is scaled to the calories left. Vegetables never shrink below the full portion, so a low target still means a full plate. On small targets, calorie-dense extras are left out before the main part gets tiny.
-4. A dish or cuisine asked for by name leads. After that, meals you can cook now come first, then those that fit your time, then the best score for volume per calorie, protein, using up what you have, and what you asked for.
+3. The main is sized to the calories left, with its vegetables, protein and carbs scaled separately to come close to a 50/25/25 plate. Vegetables never shrink below the full portion, so a low target still means a full plate. On small targets, calorie-dense extras are left out before the main part gets tiny.
+4. If a part is still missing, a small side such as kachumber or dahi is added when it clearly helps. The shares are space on the plate, estimated from cooked weight, not calories. Water in soups and dals isn't counted, potato counts as a carb, and the sweet sits beside the plate but inside the calories.
+5. A dish or cuisine asked for by name leads. After that, meals you can cook now come first, then those that fit your time, then the best score for balance, volume per calorie, protein, using up what you have, and what you asked for.
 
 The calorie target uses the Mifflin-St Jeor equation. The daily cut is limited to 600 kcal or 25%, there is a minimum daily target, and it won't aim below a healthy weight or set targets for under-18s.
 
