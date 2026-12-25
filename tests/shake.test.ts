@@ -38,9 +38,6 @@ describe('a day of one shake and one meal', () => {
       expect(m.protein, m.main.title).toBeGreaterThan(mealKcal * 0.03);
     }
   });
-  it('leaves regular meals without sides', () => {
-    expect(suggestMeals(request({ oneMeal: false, mealKcal: 450 })).every((m) => m.sides.length === 0)).toBe(true);
-  });
 });
 
 describe('shakes', () => {

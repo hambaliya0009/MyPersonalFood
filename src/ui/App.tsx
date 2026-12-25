@@ -5,7 +5,7 @@ import { useAppState } from '../storage/useAppState';
 import type { Understanding } from '../understand';
 import { KitchenScreen } from './KitchenScreen';
 import { MeScreen } from './MeScreen';
-import { RecipeScreen } from './RecipeScreen';
+import { firstView, RecipeScreen, type MealView } from './RecipeScreen';
 import { ShakeScreen } from './ShakeScreen';
 
 type Screen = 'kitchen' | 'recipe' | 'shake' | 'me';
@@ -28,6 +28,7 @@ export function App() {
   const [hash, go] = useScreen();
   const [words, setWords] = useState('');
   const [found, setFound] = useState<{ request: MealRequest | null; understood: Understanding | null } | null>(null);
+  const [view, setView] = useState<MealView>(firstView);
   const main = useRef<HTMLElement>(null);
 
   let screen: Screen = 'kitchen';
@@ -69,6 +70,7 @@ export function App() {
     update((s) => ({ ...s, kitchen }));
     // The foods are now in the kitchen list; keeping the text would add back any that are removed there.
     setWords('');
+    setView(firstView);
     if (said?.shake && !said.oneMeal) {
       setFound({ request: null, understood: said });
       return go('shake');
@@ -107,7 +109,7 @@ export function App() {
         )}
         {screen === 'kitchen' && <KitchenScreen state={state} sizes={sizes} day={shakeDay ? day : null} words={words} setWords={setWords} update={update} onFind={findMeal} />}
         {screen === 'recipe' && found?.request && (
-          <RecipeScreen request={found.request} day={day} understood={found.understood} state={state} update={update} onBack={() => go('kitchen')} />
+          <RecipeScreen view={view} setView={setView} request={found.request} day={day} understood={found.understood} state={state} update={update} onBack={() => go('kitchen')} />
         )}
         {screen === 'shake' && (
           <ShakeScreen kcal={shakeDay ? day.shake : PLAIN_SHAKE} day={day} adult={adult} understood={found?.understood?.shake ? found.understood : null}

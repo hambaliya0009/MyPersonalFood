@@ -28,7 +28,7 @@ describe('suggestMeals', () => {
     expect(meals.length).toBeGreaterThan(5);
     for (const m of meals) {
       expect(m.kcal).toBeLessThanOrEqual(mealKcal + 15);
-      expect(m.kcal).toBeCloseTo([...m.main.portions, ...m.sweet.portions].reduce((t, p) => t + p.kcal, 0));
+      expect(m.kcal).toBeCloseTo([m.main, ...m.sides, m.sweet].flatMap((d) => d.portions).reduce((t, p) => t + p.kcal, 0));
     }
   });
 

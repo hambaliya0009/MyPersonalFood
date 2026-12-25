@@ -1,13 +1,28 @@
-import { useMemo, useState } from 'react';
+import { useMemo } from 'react';
 import { ingredient } from '../data/ingredients';
-import { buildMeal, shortName, suggestMeals, shakeOptions, sweetOptions, type MealRequest } from '../engine/suggest';
 import type { DayPlan } from '../engine/energy';
+import { balanceNote } from '../engine/plate';
+import { buildMeal, mealFromPlate, plateOf, shakeOptions, shortName, suggestMeals, sweetOptions, type MealRequest, type OwnPlate } from '../engine/suggest';
 import type { AppState, RecipeFeedback } from '../types';
 import type { Understanding } from '../understand';
 import { about, Ingredients, labelNote, list, shopping, Steps } from './dish';
+import { PlateEditor } from './PlateEditor';
+import { PlatePicture } from './PlatePicture';
 import { pickShake } from './ShakeScreen';
 
+/** Where the person is in the suggestions. Kept by the app, so a look at the shake doesn't lose it. */
+export interface MealView {
+  meal: number;
+  sweet: number;
+  /** Set once the person has changed the plate. */
+  plate?: OwnPlate;
+  editing?: boolean;
+}
+export const firstView: MealView = { meal: 0, sweet: 0 };
+
 interface Props {
+  view: MealView;
+  setView: (view: MealView) => void;
   request: MealRequest;
   day: DayPlan;
   understood: Understanding | null;
@@ -17,24 +32,26 @@ interface Props {
 }
 
 const MAX_COOKED_DATES = 60;
+/** Calories off target before the app mentions it. */
+const WORTH_SAYING_KCAL = 50;
 
 const today = () => new Date().toLocaleDateString('en-CA');
 
-export function RecipeScreen({ request, day, understood, state, update, onBack }: Props) {
+export function RecipeScreen({ view, setView, request, day, understood, state, update, onBack }: Props) {
   // The request is a snapshot, so the order stays put while the person taps feedback.
   const meals = useMemo(() => suggestMeals(request), [request]);
   const sweets = useMemo(() => sweetOptions(request), [request]);
-  const [mealIndex, setMealIndex] = useState(0);
-  const [sweetIndex, setSweetIndex] = useState(0);
 
-  const mainId = meals[mealIndex]?.main.recipe.id;
+  const { plate } = view;
+  const mainId = meals[view.meal]?.main.recipe.id;
   const meal = useMemo(() => {
-    const sweet = sweets[sweetIndex];
-    return mainId && sweet ? buildMeal(mainId, sweet, request) : null;
-  }, [mainId, sweets, sweetIndex, request]);
+    const sweet = sweets[view.sweet];
+    if (!mainId || !sweet) return null;
+    return plate ? mealFromPlate(plate, sweet, request) : buildMeal(mainId, sweet, request);
+  }, [mainId, sweets, view.sweet, plate, request]);
 
   const back = <button className="link back" onClick={onBack}>‹ Back</button>;
-  const next = () => { setMealIndex((i) => (i + 1) % meals.length); window.scrollTo(0, 0); };
+  const next = () => { setView({ meal: (view.meal + 1) % meals.length, sweet: view.sweet }); window.scrollTo(0, 0); };
 
   if (!meal) {
     return (
@@ -76,6 +93,8 @@ export function RecipeScreen({ request, day, understood, state, update, onBack }
 
   const portions = [main, ...sides, sweet].flatMap((d) => d.portions);
   const labels = labelNote(portions);
+  const balance = balanceNote(meal.shares);
+  const overBy = meal.kcal - request.mealKcal;
 
   return (
     <>
@@ -89,6 +108,22 @@ export function RecipeScreen({ request, day, understood, state, update, onBack }
           <div><dt>Protein</dt><dd>~{Math.round(meal.protein)} g</dd></div>
           <div><dt>Plate</dt><dd>~{about(meal.plateGrams, 10)} g</dd></div>
         </dl>
+      </section>
+
+      <section aria-label="Your plate">
+        <div className={view.editing ? 'plate-live' : undefined}>
+          <PlatePicture meal={meal} />
+          {view.editing && <p className="totals"><strong>~{about(meal.kcal, 5)} kcal</strong> · ~{Math.round(meal.protein)} g protein</p>}
+        </div>
+        <p className="hint" aria-live="polite">
+          {balance.text}
+          {plate && Math.abs(overBy) > WORTH_SAYING_KCAL && ` This is about ${about(Math.abs(overBy), 10)} kcal ${overBy > 0 ? 'more' : 'less'} than your meal size.`}
+        </p>
+        {view.editing && <PlateEditor plate={plate ?? plateOf(meal)} request={request} onChange={(changed) => setView({ ...view, plate: changed })} />}
+        <div className="row wrap">
+          <button className="outline" onClick={() => setView({ ...view, editing: !view.editing })}>{view.editing ? 'Done' : 'Change my plate'}</button>
+          {plate && <button className="link" onClick={() => setView({ ...view, plate: undefined })}>Undo my changes</button>}
+        </div>
       </section>
 
       {understood?.missingDish && <p className="banner">There's no recipe for {understood.missingDish} yet, so this is the closest.</p>}
@@ -141,7 +176,7 @@ export function RecipeScreen({ request, day, understood, state, update, onBack }
         {sweet.recipe.about && <p>{sweet.recipe.about}</p>}
         <Ingredients dish={sweet} />
         <Steps dish={sweet} />
-        {sweets.length > 1 && <button className="outline" onClick={() => setSweetIndex((i) => (i + 1) % sweets.length)}>Another sweet</button>}
+        {sweets.length > 1 && <button className="outline" onClick={() => setView({ ...view, sweet: (view.sweet + 1) % sweets.length })}>Another sweet</button>}
       </section>
 
       <section>
