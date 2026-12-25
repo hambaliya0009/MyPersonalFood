@@ -4,6 +4,8 @@ A phone-first web app that turns what is already in your kitchen into a filling 
 
 You say it your way, such as "palak, dahi, 15 minutes, something light", and get one meal: what you need, how to make it, calories, protein, plate size, and a fruit-sweetened dessert counted inside the same calories.
 
+**[Open the app](https://hambaliya0009.github.io/MyPersonalFood/)**. It is free, needs no account, and works on phones and computers.
+
 <p>
   <img src="docs/cook.png" width="280" alt="The Cook screen: one box to say what you have and what you feel like" />
   <img src="docs/meal.png" width="280" alt="The meal screen: a bajri rotla with adad ni dal, with calories, protein and a picture of the plate" />
@@ -60,7 +62,9 @@ npm test
 npm run build    # one self-contained dist/index.html
 ```
 
-Your data stays in your browser and the on-device reader is used. When the build is published as a Claude artifact, it is kept in that artifact's private per-user storage instead.
+Every change merged into `main` is tested, built and published to GitHub Pages by `.github/workflows/ci.yml`.
+
+On the public site and in local development, your data stays in your browser and the on-device reader is used. When the build is published as a Claude artifact, it is kept in that artifact's private per-user storage instead.
 
 ## About the numbers
 
