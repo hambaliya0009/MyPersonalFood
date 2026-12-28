@@ -1,5 +1,5 @@
 import { INGREDIENTS } from '../data/ingredients';
-import { CUISINES, INDIAN_CUISINES, MAINS, SWEETS } from '../data/recipes';
+import { CUISINES, INDIAN_CUISINES, MAINS, NEAR, SWEETS } from '../data/recipes';
 
 /*
  * Finds food words in a sentence as people write them: Gujarati, Hindi and other native names,
@@ -12,6 +12,8 @@ export interface Meaning {
   dishes?: string[];
   /** Ingredient ids the name implies, e.g. wheat flour for "rotli". */
   implies?: string[];
+  /** Set when the dishes are only the closest recipes to a dish with this name. */
+  near?: true;
   kind?: 'cuisine';
 }
 export interface Found { meaning: Meaning; start: number; length: number }
@@ -49,6 +51,8 @@ function add(name: string, meaning: Meaning) {
 
 for (const i of INGREDIENTS) for (const name of [i.name, i.name.split(/[,(]/)[0]!, ...i.aliases]) add(name, { food: i.id });
 for (const r of [...MAINS, ...SWEETS]) for (const name of r.aka) add(name, { dishes: [r.id] });
+
+for (const [id, names] of Object.entries(NEAR)) for (const name of names.split('|')) add(name, { dishes: [id], near: true });
 
 // The vagharelo rotlo is made from leftover rotla, so only its full name asks for it.
 const freshMains = MAINS.filter((r) => r.id !== 'vagharelo-rotlo');

@@ -26,14 +26,14 @@ export const MIDDLE_EAST_AFRICA: Recipe[] = [
   {
     id: 'falafel', title: 'Air-fried falafel with {salad} salad', cuisine: 'Lebanese', minutes: 30,
     about: 'Crisp herby chickpea balls with a yogurt dip',
-    aka: 'falafel|felafel|falafel wrap|mezze|shawarma'.split('|'),
+    aka: 'falafel|felafel|falafel wrap|mezze'.split('|'),
     lines: [base('chickpeas', 'chickpeas', 130), base('besan', 'besan', 12), veg('salad', 'cucumber|cabbage|lettuce', 180), veg('tomato', 'tomato', 120), maybe(veg('onion', 'onion', 40)), maybe(base('yogurt', DAHI, 70))],
     steps: ['Pulse the {chickpeas} with parsley or coriander, garlic, cumin and salt until coarse. Mix in the {besan}.', ['onion', 'Add half the chopped {onion} to the mix.'], 'Shape into patties and air-fry at 190°C for 14 minutes, turning once.', 'Chop the {salad} and {tomato} with lemon and mint.', ['yogurt', 'Mix the {yogurt} with garlic and lemon for the dip.']],
   },
   {
     id: 'tabbouleh', title: 'Tabbouleh with oil-free hummus', cuisine: 'Lebanese', minutes: 20,
     about: 'Bright herb and grain salad with creamy chickpeas',
-    aka: 'tabbouleh|tabouli|tabouleh|hummus|houmous|kisir|fattoush|salad'.split('|'),
+    aka: 'tabbouleh|tabouli|tabouleh|hummus|houmous|kisir|salad'.split('|'),
     lines: [base('grain', 'bulgur|quinoa', 30), veg('tomato', 'tomato', 180), veg('cucumber', 'cucumber', 150), base('chickpeas', 'chickpeas', 90), maybe(base('sesame', 'sesame', 5)), maybe(veg('onion', 'onion', 30))],
     steps: ['Soak the {grain} in hot water until tender. Drain well.', 'Chop the {tomato}, {cucumber} and a very big bunch of parsley or coriander and mint. Toss with the grain, lemon and salt.', ['onion', 'Add the finely chopped {onion}.'], 'Blend the {chickpeas} with garlic, lemon, cumin and ice water until fluffy.', ['sesame', 'Blend the toasted {sesame} into the hummus.']],
   },

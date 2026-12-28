@@ -2,7 +2,7 @@ import { useMemo } from 'react';
 import { ingredient } from '../data/ingredients';
 import type { DayPlan } from '../engine/energy';
 import { balanceNote } from '../engine/plate';
-import { buildMeal, mealFromPlate, plateOf, shakeOptions, shortName, suggestMeals, sweetOptions, type MealRequest, type OwnPlate } from '../engine/suggest';
+import { buildMeal, focusOf, mealFromPlate, plateOf, shakeOptions, shortName, suggestMeals, sweetOptions, type MealRequest, type OwnPlate } from '../engine/suggest';
 import type { AppState, RecipeFeedback } from '../types';
 import type { Understanding } from '../understand';
 import { about, Ingredients, labelNote, list, shopping, Steps } from './dish';
@@ -91,6 +91,10 @@ export function RecipeScreen({ view, setView, request, day, understood, state, u
   const asked = request.asked ?? [];
   const askedButLeftOut = asked.length > 0 && !meals.some((m) => asked.includes(m.main.recipe.id)) && !sweets.some((s) => asked.includes(s.recipe.id));
 
+  // The closest dish may be one they asked for by a near name, or one Claude suggested.
+  const closest = [main, sweet].find((d) => asked.includes(d.recipe.id)) ?? [main, sweet].find((d) => request.wishedMains?.includes(d.recipe.id) || request.wishedSweets?.includes(d.recipe.id));
+  const focusLeftOut = asked.length > 0 ? [] : focusOf(request).filter((id) => !main.portions.some((p) => p.ingredient.id === id)).map((id) => shortName(ingredient(id)));
+
   const portions = [main, ...sides, sweet].flatMap((d) => d.portions);
   const labels = labelNote(portions);
   const balance = balanceNote(meal.shares);
@@ -99,6 +103,13 @@ export function RecipeScreen({ view, setView, request, day, understood, state, u
   return (
     <>
       {back}
+      {understood?.missingDish && <p className="banner">There's no recipe for {understood.missingDish} yet.{closest && <> The closest is <strong>{closest.title}</strong>.</>}</p>}
+      {understood?.people !== undefined && (
+        <p className="banner">{understood.people > 1 ? `These amounts are for one person. For ${understood.people} people, multiply them by ${understood.people}.` : 'These amounts are for one person. Multiply them by the number of people eating.'}</p>
+      )}
+      {focusLeftOut.length > 0 && <p className="banner">This one doesn't use your {list(focusLeftOut)}.</p>}
+      {understood?.unread && <p className="banner">I don't know “{understood.unread}” yet. Try another name for it, or tap foods from the list.</p>}
+      {askedButLeftOut && <p className="banner">What you asked for doesn't fit this meal's calories or the foods you leave out, so this is the closest.</p>}
       <section className="hero">
         <h1>{main.title}</h1>
         {main.recipe.about && <p className="about">{main.recipe.about}</p>}
@@ -126,9 +137,6 @@ export function RecipeScreen({ view, setView, request, day, understood, state, u
         </div>
       </section>
 
-      {understood?.missingDish && <p className="banner">There's no recipe for {understood.missingDish} yet, so this is the closest.</p>}
-      {understood?.unread && <p className="banner">I don't know “{understood.unread}” yet. Try another name for it, or tap foods from the list.</p>}
-      {askedButLeftOut && <p className="banner">What you asked for doesn't fit this meal's calories or the foods you leave out, so this is the closest.</p>}
       {meal.toBuy.length > 0 && <p className="banner">You still need: <strong>{shopping(meal.toBuy)}</strong></p>}
       {!meal.fitsTime && <p className="banner">This takes longer than you asked for.</p>}
       {(understood?.declined ?? []).map((reason) => <p className="banner" key={reason}>{reason}</p>)}

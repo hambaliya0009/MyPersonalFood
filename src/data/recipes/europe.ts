@@ -11,7 +11,7 @@ export const EUROPE: Recipe[] = [
   {
     id: 'stuffed-peppers', title: 'Gemista: peppers stuffed with {grain} and {beans}', cuisine: 'Greek', minutes: 35,
     about: 'Baked peppers with a herby filling',
-    aka: 'gemista|yemista|stuffed peppers|dolma|bharela marcha'.split('|'),
+    aka: 'gemista|yemista|stuffed peppers'.split('|'),
     lines: [veg('pepper', 'pepper', 240), base('grain', 'quinoa|bulgur|rice', 35), base('beans', 'black-beans|chickpeas|kidney-beans|lentils', 80), veg('tomato', 'tomato', 120), maybe(veg('spinach', 'spinach', 60)), maybe(base('cheese', 'cottage-cheese|paneer', 40))],
     steps: ['Boil the {grain}. Halve the {pepper} and air-fry at 180°C for 6 minutes.', 'Cook the {tomato} with garlic, cumin and oregano. Stir in the {beans} and grain.', ['spinach', 'Fold in the {spinach} until wilted.'], ['cheese', 'Crumble in the {cheese}.'], 'Fill the peppers and air-fry 10 minutes more, until soft and browned.'],
   },
@@ -31,7 +31,7 @@ export const EUROPE: Recipe[] = [
   {
     id: 'minestrone', title: 'Minestrone with {beans}', cuisine: 'Italian', minutes: 30, waterGrams: 300,
     about: 'Chunky vegetable, bean and pasta soup',
-    aka: 'minestrone|italian soup|vegetable soup|soup|pasta e fagioli'.split('|'),
+    aka: 'minestrone|italian soup|vegetable soup|soup'.split('|'),
     lines: [base('beans', 'white-beans|kidney-beans|chickpeas', 100), base('pasta', 'pasta|rice', 25), veg('tomato', 'tomato', 180), veg('carrot', 'carrot|celery', 70), veg('greens', 'zucchini|cabbage|spinach|green-beans', 130), maybe(veg('onion', 'onion', 60))],
     steps: [['onion', 'Soften the {onion} in a dry pot with splashes of water.'], 'Add garlic, the diced {carrot}, {tomato}, oregano, a bay leaf and water. Simmer 12 minutes.', 'Add the {beans}, {pasta} and {greens}. Cook until the pasta is just done.', 'Mash a few beans to thicken, and finish with basil and black pepper.'],
   },
@@ -59,7 +59,7 @@ export const EUROPE: Recipe[] = [
   {
     id: 'gazpacho', title: 'Gazpacho with a crunchy {beans} topping', cuisine: 'Spanish', minutes: 15, waterGrams: 80,
     about: 'Ice-cold blended salad soup',
-    aka: 'gazpacho|cold soup|salmorejo|soup'.split('|'),
+    aka: 'gazpacho|cold soup|soup'.split('|'),
     lines: [veg('tomato', 'tomato', 350), veg('cucumber', 'cucumber', 150), veg('pepper', 'pepper', 80), base('beans', 'chickpeas|white-beans', 140), maybe(base('yogurt', 'greek-yogurt|yogurt', 60))],
     steps: ['Dry-roast or air-fry the {beans} with paprika until crisp.', 'Blend the {tomato}, {cucumber}, {pepper}, garlic, vinegar and salt with ice until smooth.', ['yogurt', 'Swirl in the {yogurt}.'], 'Top with the beans and a little chopped vegetable.'],
   },

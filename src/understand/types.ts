@@ -4,6 +4,8 @@ import type { Allergen, MealSize, TimeMode } from '../types';
 export interface Understanding {
   /** Ingredient ids they have. */
   have: string[];
+  /** Those of the foods they called leftovers, which the meal should use up. */
+  leftovers: string[];
   /** Ingredient ids to leave out of this meal. */
   avoid: string[];
   avoidAllergens: Allergen[];
@@ -12,6 +14,10 @@ export interface Understanding {
   /** They asked for the one main meal of a shake-and-one-meal day. */
   oneMeal?: boolean;
   size?: MealSize;
+  /** What they want more or less of, when they say so. */
+  prefer?: 'protein' | 'low-carb';
+  /** How many they are cooking for, or 0 for "my family" without a number. */
+  people?: number;
   /** Only when they named a number of calories. */
   kcal?: number;
   timeMode?: TimeMode;
