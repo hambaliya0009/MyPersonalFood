@@ -1,5 +1,5 @@
 import { INGREDIENTS, isIngredient } from '../data/ingredients';
-import { MAINS, SWEETS } from '../data/recipes';
+import { MAINS, NEAR, SWEETS } from '../data/recipes';
 import { whyNotAllowed } from '../engine/foodRules';
 import type { Allergen, Recipe } from '../types';
 import type { Understanding } from './types';
@@ -14,7 +14,7 @@ const MAX_INPUT = 600;
 
 const foodList = INGREDIENTS.map((i) => `${i.id}: ${[i.name, ...i.aliases].join(', ')}`).join('\n');
 const recipeList = (recipes: Recipe[]) =>
-  recipes.map((r) => `${r.id}: ${r.aka.slice(0, 5).join(', ')}${r.about ? ` - ${r.about}` : ''} (${r.cuisine}, ${r.minutes} min)`).join('\n');
+  recipes.map((r) => `${r.id}: ${r.aka.slice(0, 5).join(', ')}${r.about ? ` - ${r.about}` : ''}${NEAR[r.id] ? `; NOT the same as ${NEAR[r.id]!.split('|').slice(0, 3).join(', ')}` : ''} (${r.cuisine}, ${r.minutes} min)`).join('\n');
 
 export function buildPrompt(input: string): string {
   return `You read one message from someone deciding what to cook, and sort it into fixed lists. The message may mix English with Gujarati, Hindi or any other language, in any script or spelling. Many food words have no English equivalent; use their own meaning. Gujarati endings such as -na, -no, -ni, -nu mean "of": "bajrana rotla" is rotla made of bajri.
@@ -66,6 +66,7 @@ export function checkReply(reply: unknown): Understanding {
   const named = strings(r.unknown, (s) => s.trim().length > 0 && s.length <= 40, 5);
   return {
     have: strings(r.have, isIngredient).filter((id) => !avoid.includes(id)),
+    leftovers: [],
     avoid,
     avoidAllergens: strings(r.allergens, (s) => ALLERGENS.includes(s as Allergen)) as Allergen[],
     size: oneOf(r.size, ['light', 'normal', 'filling']),

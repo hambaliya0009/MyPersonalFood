@@ -29,7 +29,7 @@ describe('readWords', () => {
     expect(read('tomato, no oil').declined).toEqual([]);
   });
   it('knows when it did not understand everything', () => {
-    expect(readWords('tomato, something soupy for a cold day').complete).toBe(false);
+    expect(readWords('tomato, something my grandmother would be proud of').complete).toBe(false);
     expect(read('palak, kohlrabi, dahi').unknownFoods).toEqual(['kohlrabi']);
   });
 });

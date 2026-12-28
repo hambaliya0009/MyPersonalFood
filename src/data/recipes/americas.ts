@@ -4,7 +4,7 @@ import { base, maybe, veg } from './build';
 export const AMERICAS: Recipe[] = [
   {
     id: 'bean-bowl', title: 'Burrito bowl with smoky {beans}', cuisine: 'Mexican', minutes: 15,
-    aka: 'burrito bowl|burrito|taco bowl|tacos|taco'.split('|'),
+    aka: 'burrito bowl|burrito|taco bowl'.split('|'),
     lines: [base('beans', 'black-beans|kidney-beans|chickpeas', 140), veg('tomato', 'tomato', 150), veg('crunch', 'lettuce|cabbage|cucumber', 150), maybe(base('corn', 'corn', 60)), maybe(veg('pepper', 'pepper', 100)), maybe(veg('onion', 'onion', 40)), maybe(base('yogurt', 'greek-yogurt|yogurt', 60))],
     steps: ['Warm the {beans} with cumin, smoked paprika, garlic and a splash of water. Mash about a third.', 'Chop the {tomato} with lemon, coriander, green chilli and salt for a salsa.', ['onion', 'Add the finely chopped {onion} to the salsa.'], ['corn', 'Char the {corn} in a dry pan.'], ['pepper', 'Char strips of {pepper} in a dry pan.'], 'Pile everything over the shredded {crunch}.', ['yogurt', 'Top with the {yogurt} in place of sour cream.']],
   },
@@ -30,14 +30,14 @@ export const AMERICAS: Recipe[] = [
   {
     id: 'fajitas', title: 'Sizzling {protein} fajitas', cuisine: 'Mexican', minutes: 25,
     about: 'Charred peppers in warm homemade corn tortillas',
-    aka: 'fajitas|fajita|quesadilla|enchiladas|enchilada|tortilla|soft tacos|tacos'.split('|'),
+    aka: 'fajitas|fajita|tortilla'.split('|'),
     lines: [base('protein', 'paneer|tofu|black-beans', 60), veg('pepper', 'pepper', 180), veg('onion', 'onion|zucchini', 80), base('flour', 'corn-flour|wheat-flour', 40), veg('tomato', 'tomato', 120), maybe(base('yogurt', 'greek-yogurt|yogurt', 40))],
     steps: ['Mix the {flour} with hot water and salt. Press into thin tortillas and cook on a hot dry pan.', 'Toss the {protein}, sliced {pepper} and {onion} with lime, cumin, smoked paprika and garlic. Char in a very hot dry pan.', 'Chop the {tomato} with lime, chilli and coriander.', ['yogurt', 'Spoon on the {yogurt}.'], 'Fill the tortillas and eat at once.'],
   },
   {
     id: 'tortilla-soup', title: 'Sopa de tortilla with {beans}', cuisine: 'Mexican', minutes: 25, waterGrams: 260,
     about: 'Smoky tomato broth with crisp corn strips',
-    aka: 'tortilla soup|sopa de tortilla|mexican soup|sopa|pozole|soup'.split('|'),
+    aka: 'tortilla soup|sopa de tortilla|mexican soup|sopa|soup'.split('|'),
     lines: [base('beans', 'black-beans|kidney-beans', 100), base('flour', 'corn-flour', 25), veg('tomato', 'tomato', 250), veg('pepper', 'pepper|zucchini', 80), maybe(base('corn', 'corn', 50)), maybe(base('avocado', 'avocado', 20))],
     steps: ['Mix the {flour} with hot water, roll thin, cut into strips, and air-fry at 190°C until crisp.', 'Char the {tomato}, {pepper} and garlic in a dry pan. Blend with smoked paprika and water.', 'Simmer 10 minutes with the {beans}.', ['corn', 'Add the {corn}.'], ['avocado', 'Top with the diced {avocado}.'], 'Finish with lime, coriander and the crisp strips.'],
   },
@@ -58,7 +58,7 @@ export const AMERICAS: Recipe[] = [
   {
     id: 'jamaican-peas', title: 'Rice and peas with jerk {veg}', cuisine: 'Jamaican', minutes: 35,
     about: 'Thyme-scented beans and rice with fiery roasted vegetables',
-    aka: 'rice and peas|jerk|jerk cauliflower|caribbean|jamaican|chana roti'.split('|'),
+    aka: 'rice and peas|jerk|jerk cauliflower|caribbean|jamaican'.split('|'),
     lines: [base('grain', 'rice|quinoa', 40), base('beans', 'kidney-beans|chora', 70), base('coconut', 'coconut', 8), veg('veg', 'cauliflower|cabbage|eggplant|pumpkin', 220), base('fruit', 'pineapple|mango', 50)],
     steps: ['Blend the {coconut} with hot water. Cook the {grain} and {beans} in it with thyme, garlic and allspice.', 'Coat the {veg} in lime, allspice, thyme, garlic, chilli and black pepper. Air-fry at 200°C for 15 minutes.', 'Dice the {fruit} with lime and chilli for a quick salsa.'],
   },

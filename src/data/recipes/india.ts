@@ -5,7 +5,7 @@ export const INDIA: Recipe[] = [
   {
     id: 'besan-chilla', title: 'Besan na pudla with {greens} and kachumber', cuisine: 'Gujarati', minutes: 15,
     about: 'Savoury chickpea flour pancakes with a chopped salad',
-    aka: 'pudla|pudlo|puda|chana na pudla|besan na pudla|chilla|cheela|besan chilla|kachumber|pancake'.split('|'),
+    aka: 'pudla|pudlo|puda|chana na pudla|besan na pudla|chilla|cheela|besan chilla|kachumber'.split('|'),
     lines: [base('flour', 'besan', 50), veg('greens', 'spinach|fenugreek|cabbage|zucchini', 60), veg('cucumber', 'cucumber', 150), veg('tomato', 'tomato', 120), maybe(veg('sprouts', 'sprouts', 60)), maybe(veg('onion', 'onion', 50)), maybe(base('yogurt', DAHI, 80))],
     steps: ['Whisk the {flour} with water, salt, turmeric and ajwain into a thin batter. Stir in the finely chopped {greens}.', ['sprouts', 'Fold the {sprouts} into the batter.'], 'Pour onto a hot non-stick pan. Cover for 2 minutes, flip, and cook 1 minute more.', 'Chop the {cucumber} and {tomato} with lemon and chaat masala for the kachumber.', ['onion', 'Slice the {onion} into the kachumber.'], ['yogurt', 'Serve with the {yogurt}, thinned with water and roasted cumin if you like it as chaas.']],
   },
@@ -25,7 +25,7 @@ export const INDIA: Recipe[] = [
   {
     id: 'palak-paneer', title: 'Palak {protein}', cuisine: 'North Indian', minutes: 20, waterGrams: 50,
     about: 'Creamy spinach curry',
-    aka: 'palak paneer|saag paneer|saag|sarson ka saag'.split('|'),
+    aka: 'palak paneer|saag paneer|saag'.split('|'),
     lines: [veg('spinach', 'spinach', 250), base('protein', 'paneer|tofu', 80), veg('tomato', 'tomato', 100), maybe(veg('onion', 'onion', 60)), maybe(base('flour', FLOURS, 25))],
     steps: ['Blanch the {spinach} for 2 minutes, then blend with ginger, garlic and green chilli.', ['onion', 'Cook the chopped {onion} in a dry pan with splashes of water until golden.'], 'Cook the chopped {tomato} with cumin and garam masala until thick. Add the spinach and simmer 4 minutes.', 'Dry-toast the {protein} cubes in a non-stick pan until golden, then fold in.', ['flour', ROTLA]],
   },
@@ -46,7 +46,7 @@ export const INDIA: Recipe[] = [
   {
     id: 'khichdi', title: 'Khichdi with {veg}', cuisine: 'Gujarati', minutes: 30, waterGrams: 180,
     about: 'Soft rice and lentils with vegetables',
-    aka: 'khichdi|khichadi|khichri|vaghareli khichdi|masala khichdi|pongal'.split('|'),
+    aka: 'khichdi|khichadi|khichri|vaghareli khichdi|masala khichdi'.split('|'),
     lines: [base('grain', 'rice|bulgur|quinoa', 30), base('dal', 'moong-dal|masoor-dal', 30), veg('veg', 'bottle-gourd|cauliflower|cabbage|spinach|zucchini', 180), veg('tomato', 'tomato', 80), maybe(veg('carrot', 'carrot', 50)), maybe(base('peas', 'peas', 40)), maybe(base('yogurt', DAHI, 100))],
     steps: ['Rinse the {grain} and {dal}. Dry-roast cumin and peppercorns in the cooker.', 'Add the chopped {veg} and {tomato}, turmeric, ginger, salt and plenty of water.', ['carrot', 'Add the diced {carrot}.'], ['peas', 'Add the {peas}.'], 'Pressure-cook until soft and porridge-like, then loosen with hot water.', ['yogurt', 'Serve with the {yogurt}.']],
   },
@@ -115,7 +115,7 @@ export const INDIA: Recipe[] = [
   {
     id: 'thepla', title: '{greens} thepla with dahi', cuisine: 'Gujarati', minutes: 20,
     about: 'Soft spiced flatbreads, dry-roasted instead of fried',
-    aka: 'thepla|methi thepla|methi na thepla|dudhi na thepla|dhebra|dhebara|paratha|methi paratha'.split('|'),
+    aka: 'thepla|methi thepla|methi na thepla|dudhi na thepla|dhebra|dhebara|methi paratha'.split('|'),
     lines: [veg('greens', 'fenugreek|spinach|bottle-gourd', 70), base('flour', 'wheat-flour|bajri|jowar', 50), base('yogurt', DAHI, 120), maybe(base('besan', 'besan', 10)), maybe(veg('salad', 'cucumber|tomato|carrot|cabbage', 150))],
     steps: ['Mix the {flour}, finely chopped {greens}, turmeric, chilli, ginger, ajwain and salt. Knead soft with a third of the {yogurt}.', ['besan', 'Add the {besan} to the dough for a softer bite.'], 'Rest 5 minutes, roll thin, and cook on a hot dry tawa, pressing with a cloth so they puff. Stack under a lid so they stay soft.', 'Serve with the rest of the yogurt, seasoned with roasted cumin.', ['salad', 'Slice the {salad} alongside.']],
   },
@@ -255,7 +255,7 @@ export const INDIA: Recipe[] = [
   {
     id: 'sambar', title: 'Sambar with {veg} and {grain}', cuisine: 'South Indian', minutes: 30, waterGrams: 220,
     about: 'Tangy lentil and vegetable stew',
-    aka: 'sambar|sambhar|sambar rice|bisi bele bath|rasam|sambar sadam'.split('|'),
+    aka: 'sambar|sambhar|sambar rice|sambar sadam'.split('|'),
     lines: [base('dal', 'tur-dal|masoor-dal|moong-dal', 40), base('grain', 'rice|quinoa|bulgur', 30), veg('veg', 'drumstick|okra|eggplant|bottle-gourd|green-beans|carrot', 180), veg('tomato', 'tomato', 120), maybe(veg('onion', 'onion', 60)), maybe(base('yogurt', DAHI, 60))],
     steps: ['Start the {grain}. Pressure-cook the {dal} with turmeric until soft.', 'Simmer the {veg} and {tomato} in tamarind water with sambar powder and salt until tender.', ['onion', 'Add the {onion} in chunks with the vegetables.'], 'Stir in the dal and enough water to pour. Boil 5 minutes.', 'Finish with dry-roasted mustard seeds, dried chilli and curry leaves.', ['yogurt', 'Serve with the {yogurt}.']],
   },
@@ -269,7 +269,7 @@ export const INDIA: Recipe[] = [
   {
     id: 'pesarattu', title: 'Moong dosa with {veg} filling', cuisine: 'South Indian', minutes: 20,
     about: 'Thin, protein-rich lentil crêpes (soak the dal first)',
-    aka: 'dosa|dosai|pesarattu|moong dal chilla|masala dosa|uttapam|uttappam|adai'.split('|'),
+    aka: 'dosa|dosai|pesarattu|moong dal chilla|masala dosa|adai'.split('|'),
     lines: [base('dal', 'moong-dal|masoor-dal|urad-dal', 60), veg('veg', 'cabbage|onion|spinach|carrot|pepper', 150), veg('tomato', 'tomato', 120), maybe(base('potato', 'potato', 60)), maybe(base('yogurt', DAHI, 60)), maybe(base('coconut', 'coconut', 6))],
     steps: ['Soak the {dal} for at least 2 hours. Blend with ginger, green chilli, salt and water to a pouring batter.', 'Cook the shredded {veg} with mustard seeds, turmeric and a splash of water.', ['potato', 'Mash in the boiled {potato}.'], 'Wipe a hot non-stick pan with a damp cloth, spread the batter thinly, and cook until it lifts easily. Fill and fold.', 'Simmer the {tomato} with garlic and chilli into a quick chutney.', ['coconut', 'Stir the {coconut} into the chutney.'], ['yogurt', 'Serve with the {yogurt}.']],
   },
@@ -283,7 +283,7 @@ export const INDIA: Recipe[] = [
   {
     id: 'dalna', title: '{protein} and potato dalna', cuisine: 'Bengali', minutes: 30, waterGrams: 150,
     about: 'Gingery Bengali curry with a light, fragrant gravy',
-    aka: 'dalna|chanar dalna|aloo dum|dum aloo|bengali curry'.split('|'),
+    aka: 'dalna|chanar dalna|bengali curry'.split('|'),
     lines: [base('protein', 'paneer|tofu', 70), base('potato', 'potato|sweet-potato', 100), veg('tomato', 'tomato', 120), veg('veg', 'cauliflower|peas|cabbage', 130), maybe(base('grain', 'rice', 20))],
     steps: [['grain', 'Start the {grain} in boiling water.'], 'Dry-toast the {protein} until golden. Set aside.', 'Dry-roast bay leaf, cumin and cardamom. Add plenty of grated ginger, the {tomato}, turmeric and chilli, and cook down.', 'Add the cubed {potato}, {veg} and water. Simmer 15 minutes until tender.', 'Return the protein and finish with garam masala.'],
   },

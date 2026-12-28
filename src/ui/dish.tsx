@@ -23,10 +23,13 @@ function household({ ingredient: { unit }, grams }: Portion): string {
   return `about ${text} ${plural ? (name === 'berry' ? 'berries' : `${name}s`) : name}`;
 }
 
+/** Weight after cooking, for foods weighed dry, which also helps when using up cooked leftovers. */
+const cooked = ({ ingredient: i, grams }: Portion) => (i.name.endsWith(', dry') ? `about ${about(grams * i.plate, 10)} g cooked` : '');
+
 export const Ingredients = ({ dish }: { dish: Dish }) => (
   <ul className="portions">
     {dish.portions.map((p) => (
-      <li key={p.ingredient.id}><span>{p.ingredient.name}<small>{household(p)}</small></span><strong>{p.grams} g</strong></li>
+      <li key={p.ingredient.id}><span>{p.ingredient.name}<small>{household(p) || cooked(p)}</small></span><strong>{p.grams} g</strong></li>
     ))}
   </ul>
 );

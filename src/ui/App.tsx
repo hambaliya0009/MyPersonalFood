@@ -90,6 +90,9 @@ export function App() {
         wishedSweets: said?.wishedSweets,
         asked: said?.asked,
         wants: said?.wants,
+        named: said?.have,
+        leftovers: said?.leftovers,
+        prefer: said?.prefer,
         profile: {
           cuisines: profile.cuisines,
           avoidAllergens: [...new Set([...profile.avoidAllergens, ...(said?.avoidAllergens ?? [])])],
